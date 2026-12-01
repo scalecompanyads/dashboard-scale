@@ -93,7 +93,7 @@ export function LiveRefresh({ lastSuccessAt, hasError }: { lastSuccessAt: string
 
   return (
     <div
-      className="flex items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.04] py-1.5 pl-2.5 pr-3 text-[12px] font-medium text-secondary"
+      className="flex items-center gap-1.5 rounded-none border border-hairline bg-black/20 px-2.5 py-1 text-[11.5px] font-medium text-muted"
       title={
         status === "offline"
           ? "Sem conexão em tempo real — o painel continua se atualizando a cada minuto."
@@ -101,12 +101,12 @@ export function LiveRefresh({ lastSuccessAt, hasError }: { lastSuccessAt: string
       }
     >
       <span
-        className={`h-2 w-2 rounded-full ${hasError ? "bg-status-critical" : live ? "bg-status-good" : "bg-muted"}`}
+        className={`h-1.5 w-1.5 rounded-full ${hasError ? "bg-status-critical shadow-[0_0_6px_rgba(208,59,59,0.6)]" : live ? "bg-status-good shadow-[0_0_6px_rgba(12,163,12,0.6)]" : "bg-muted"}`}
         aria-hidden
       />
-      <span className="text-primary">{label}</span>
-      <span className="hidden text-muted sm:inline" suppressHydrationWarning>
-        · {timeAgo(lastSuccessAt)}
+      <span className="hidden sm:inline">{label}</span>
+      <span suppressHydrationWarning>
+        {timeAgo(lastSuccessAt)}
       </span>
     </div>
   );
