@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { fmtBRL } from "@/lib/constants";
+import { chevronStyle, controlClass } from "@/lib/control-styles";
 import type { Lead } from "@/lib/types/database.types";
 import {
   emptyStateClass,
@@ -30,8 +31,23 @@ function SparkleIcon({ className }: { className?: string }) {
   );
 }
 
+const ALL = "__todos__";
+
 export function ClosedDealsTable({ closings }: { closings: Lead[] }) {
   const sorted = [...closings].sort((a, b) => (b.dt_fecha ?? "").localeCompare(a.dt_fecha ?? ""));
+
+  // Filtro por closer: só a lista desta tabela, sem mexer na URL nem no resto
+  // da página — é uma lupa sobre os fechamentos, não um filtro do dashboard.
+  // As opções são os closers que fecharam no período, em ordem alfabética.
+  const [closer, setCloser] = useState(ALL);
+  const closers = [...new Set(sorted.map((c) => c.closer).filter((n): n is string => !!n))].sort((a, b) =>
+    a.localeCompare(b, "pt-BR")
+  );
+  // Se o closer escolhido sumir da lista (troca de mês, por exemplo), volta
+  // para "todos" em vez de mostrar uma tabela vazia sem motivo aparente.
+  const activeCloser = closer !== ALL && closers.includes(closer) ? closer : ALL;
+  const visible = activeCloser === ALL ? sorted : sorted.filter((c) => c.closer === activeCloser);
+  const visibleTotal = visible.reduce((sum, c) => sum + (c.mrr_value ?? 0), 0);
 
   const [newIds, setNewIds] = useState<Set<number>>(new Set());
 
@@ -69,7 +85,27 @@ export function ClosedDealsTable({ closings }: { closings: Lead[] }) {
     <div className={tableShellClass}>
       <div className={tableHeaderWrapClass}>
         <span className={tableHeaderTitleClass}>Clientes Fechados</span>
-        <span className="text-[11px] font-medium text-muted">{sorted.length} no período</span>
+        <div className="flex items-center gap-3">
+          <span className="text-[11.5px] font-medium tabular-nums text-muted">
+            {visible.length} no período · {fmtBRL(visibleTotal)}
+          </span>
+          {closers.length > 0 && (
+            <select
+              value={activeCloser}
+              onChange={(e) => setCloser(e.target.value)}
+              className={controlClass}
+              style={chevronStyle}
+              aria-label="Filtrar por closer"
+            >
+              <option value={ALL}>Todos os closers</option>
+              {closers.map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
       </div>
       <div className={tableScrollClass}>
         <table className="w-full border-separate border-spacing-0">
@@ -83,14 +119,14 @@ export function ClosedDealsTable({ closings }: { closings: Lead[] }) {
             </tr>
           </thead>
           <tbody>
-            {sorted.length === 0 ? (
+            {visible.length === 0 ? (
               <tr>
                 <td colSpan={4} className={emptyStateClass}>
                   Sem fechamentos no período
                 </td>
               </tr>
             ) : (
-              sorted.map((item) => {
+              visible.map((item) => {
                 const isNew = item.monday_item_id != null && newIds.has(item.monday_item_id);
                 return (
                   <tr key={item.monday_item_id} className={`${trBaseClass} ${isNew ? "row-new-deal" : ""}`}>

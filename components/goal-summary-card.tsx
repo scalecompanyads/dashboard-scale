@@ -4,8 +4,9 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { fmtBRL, fmtBRLCompact } from "@/lib/constants";
 import { AnimatedNumber } from "@/components/animated-number";
-import { CardSpotlight } from "@/components/card-spotlight";
-import { ProgressIndicator } from "@/components/progress-indicator";
+import { kpiCardClass, kpiCardSurface } from "@/lib/kpi-surface";
+import { ProgressRing } from "@/components/progress-ring";
+import type { KpiTint } from "@/lib/kpi-surface";
 import type { GoalProgress, Pace, PeriodGoal } from "@/lib/metrics/goal-pacing";
 
 /**
@@ -27,8 +28,24 @@ export type GoalTarget = { kind: "month"; monthKey: string } | { kind: "period";
 // espaço; é parar de fazer o olho conferir se R$ 28.100 num card é o mesmo
 // R$ 28.100 do card ao lado.
 //
-// O % é o herói porque foi o que o time pediu: a meta se lê em percentual, e
-// o valor em reais fica de apoio.
+// O herói é o VALOR fechado. O percentual da meta está no anel ao lado — ter
+// os dois em número grande repetiria a mesma informação duas vezes.
+
+/**
+ * O status da meta em relação ao RITMO do período: realizado contra o que
+ * já deveria estar fechado a esta altura (pace.pacePct). 85% do esperado
+ * ainda é "perto"; abaixo disso, atrás. É ele que pinta o card — 40% no dia
+ * 10 e 40% no dia 28 não são a mesma notícia.
+ */
+function paceStatus(semMeta: boolean, progress: GoalProgress, pace: Pace): { tint: KpiTint; label: string | null } {
+  if (semMeta) return { tint: "neutral", label: null };
+  if (progress.reached) return { tint: "good", label: "meta batida" };
+  if (pace.phase === "futuro") return { tint: "neutral", label: "período ainda não começou" };
+  if (pace.pacePct === null) return { tint: "neutral", label: null };
+  if (pace.pacePct >= 100) return { tint: "good", label: "no ritmo" };
+  if (pace.pacePct >= 85) return { tint: "warning", label: "perto do ritmo" };
+  return { tint: "critical", label: "abaixo do ritmo" };
+}
 
 function EditIcon() {
   return (
@@ -86,34 +103,26 @@ export function GoalSummaryCard({
   }
 
   const semMeta = periodGoal.source === "ausente";
+  const status = paceStatus(semMeta, progress, pace);
+  const surface = kpiCardSurface("dark", status.tint);
 
   return (
-    <CardSpotlight
-      className="group flex h-full min-w-0 flex-col items-start overflow-hidden rounded-card border border-white/15 p-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_14px_35px_rgba(0,0,0,0.3)] backdrop-blur-xl transition-all duration-200 hover:-translate-y-0.5 hover:brightness-125"
-      style={{
-        containerType: "inline-size",
-        backgroundImage:
-          "linear-gradient(160deg, color-mix(in srgb, var(--color-accent-primary) 26%, transparent) 0%, color-mix(in srgb, var(--color-accent-primary) 10%, var(--color-surface-solid)) 55%, color-mix(in srgb, var(--color-surface-solid) 82%, transparent) 100%)",
-      }}
-    >
-      <div className="absolute inset-x-0 top-0 h-[3px] bg-accent-primary" aria-hidden />
+    <div className={`${kpiCardClass} ${surface.className}`} style={{ containerType: "inline-size", ...surface.style }}>
 
       {!editing && (
         <button
           onClick={() => setEditing(true)}
           aria-label={`Editar ${label.toLowerCase()}`}
-          className="absolute right-3 top-3 z-10 flex h-6 w-6 items-center justify-center rounded-none text-muted opacity-0 transition-opacity duration-200 hover:bg-white/[0.06] hover:text-accent-light group-hover:opacity-100"
+          title="Editar meta"
+          className="absolute right-3 top-3 z-10 flex h-6 w-6 items-center justify-center rounded-full text-muted opacity-0 transition-opacity duration-200 hover:bg-white/[0.08] hover:text-white focus-visible:opacity-100 group-hover:opacity-100"
         >
           <EditIcon />
         </button>
       )}
 
-      <div className="relative mb-1.5 flex w-full items-start justify-start gap-1.5">
-        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent-light opacity-70" aria-hidden />
-        <p className="font-display line-clamp-2 text-left text-[clamp(10px,2.1cqw,15px)] font-bold uppercase leading-snug tracking-wider text-white">
-          {label}
-        </p>
-      </div>
+      <p className="relative mb-1.5 w-full pr-6 font-display truncate text-left text-[clamp(10px,2.1cqw,15px)] font-bold uppercase leading-snug tracking-wider text-white" title={label}>
+        {label}
+      </p>
 
       {editing ? (
         <input
@@ -132,16 +141,19 @@ export function GoalSummaryCard({
               setEditing(false);
             }
           }}
-          className="relative w-full rounded-none border border-accent-primary bg-canvas px-2 py-1 text-left font-bold leading-none tabular-nums text-primary outline-none"
+          className="relative mt-1 w-full rounded-lg border border-accent-primary bg-canvas px-2 py-1 text-left font-bold leading-none tabular-nums text-primary outline-none"
           style={{ fontSize: "clamp(1.05rem, 13cqw, 5rem)" }}
         />
       ) : (
-        <span
-          className="relative overflow-hidden whitespace-nowrap text-left font-extrabold leading-none tracking-tight tabular-nums text-primary"
-          style={{ fontSize: "clamp(1.05rem, 13cqw, 5rem)" }}
-        >
-          <AnimatedNumber value={semMeta ? null : progress.pct} format={{ type: "percent" }} />
-        </span>
+        <div className="relative mt-1 flex w-full items-center justify-between gap-2">
+          <span
+            className="relative min-w-0 overflow-hidden whitespace-nowrap text-left font-extrabold leading-none tracking-tight tabular-nums text-primary"
+            style={{ fontSize: "clamp(1.05rem, 13cqw, 5rem)" }}
+          >
+            <AnimatedNumber value={progress.achieved} format={{ type: "currency" }} />
+          </span>
+          {!semMeta && <ProgressRing pct={progress.pct} tint={status.tint} />}
+        </div>
       )}
 
       <p className="relative mt-1.5 text-left text-[clamp(11px,2.4cqw,16px)] font-semibold tabular-nums text-secondary">
@@ -151,7 +163,7 @@ export function GoalSummaryCard({
           "sem meta definida"
         ) : (
           <>
-            {fmtBRL(progress.achieved)} <span className="font-medium text-muted">de {fmtBRLCompact(progress.goal)}</span>
+            <span className="font-medium text-muted">meta</span> {fmtBRLCompact(progress.goal)}
           </>
         )}
       </p>
@@ -170,22 +182,16 @@ export function GoalSummaryCard({
         </p>
       )}
 
-      {!editing && !semMeta && (
-        <div className="relative mt-2 w-full">
-          <ProgressIndicator pct={progress.pct} tone={progress.metaTone} />
-        </div>
-      )}
-
-      {/* Ritmo: a meta é sempre do período INTEIRO, então é aqui que aparece
-          quanto dele já se viveu. Sem isso, 60% na segunda-feira e 60% na
-          sexta leem igual. */}
+      {/* Ritmo, no pé do card: a meta é sempre do período INTEIRO, então é
+          aqui que aparece se o realizado está à frente ou atrás do que já
+          deveria ter saído até hoje. */}
       {!editing && showPace && !semMeta && (
-        <p className="relative mt-1.5 text-left text-[clamp(10px,2.1cqw,14px)] font-medium text-muted">
+        <p className="relative mt-auto pt-2 text-left text-[clamp(10px,2.1cqw,14px)] font-medium text-muted">
           {pace.phase === "futuro"
             ? "período ainda não começou"
-            : `ritmo ${pace.elapsedBusinessDays} de ${pace.totalBusinessDays} ${
-                pace.totalBusinessDays === 1 ? "dia útil" : "dias úteis"
-              } · esperado ${fmtBRLCompact(pace.expected)}`}
+            : `${status.label ? `${status.label} · ` : ""}esperado ${fmtBRLCompact(pace.expected)} em ${
+                pace.elapsedBusinessDays
+              } de ${pace.totalBusinessDays} ${pace.totalBusinessDays === 1 ? "dia útil" : "dias úteis"}`}
         </p>
       )}
 
@@ -200,11 +206,11 @@ export function GoalSummaryCard({
         <button
           onClick={() => post(null)}
           disabled={saving}
-          className="relative mt-0.5 rounded-none text-left text-[clamp(10px,2.1cqw,14px)] font-medium text-muted underline decoration-dotted underline-offset-2 transition-colors duration-200 hover:text-white disabled:opacity-50"
+          className="relative mt-0.5 text-left text-[clamp(10px,2.1cqw,14px)] font-medium text-muted underline decoration-dotted underline-offset-2 transition-colors duration-200 hover:text-white disabled:opacity-50"
         >
           definida manualmente · voltar ao rateio
         </button>
       )}
-    </CardSpotlight>
+    </div>
   );
 }

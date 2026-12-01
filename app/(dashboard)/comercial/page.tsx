@@ -24,7 +24,6 @@ import { GoalSummaryCard } from "@/components/goal-summary-card";
 import { RateGoalCard } from "@/components/rate-goal-card";
 import { AnimatedNumber } from "@/components/animated-number";
 import { TrendBadge } from "@/components/trend-badge";
-import { ProgressIndicator } from "@/components/progress-indicator";
 import { FunnelChart } from "@/components/funnel-chart";
 import { ClosedDealsTable } from "@/components/closed-deals-table";
 import { ClosersPodium } from "@/components/closers-podium";
@@ -307,6 +306,7 @@ export default async function ComercialPage({
             <KpiCard
               label="Acumulado do Mês"
               accent={monthProgress.metaAccent}
+              ring={monthProgress.goal > 0 ? monthProgress.pct : undefined}
               value={
                 <AnimatedNumber value={monthProgress.goal ? monthProgress.pct : null} format={{ type: "percent" }} />
               }
@@ -315,13 +315,7 @@ export default async function ComercialPage({
                   ? `${fmtBRL(monthProgress.achieved)} de ${fmtBRLCompact(monthProgress.goal)}`
                   : "sem meta do mês definida"
               }
-            >
-              {monthProgress.goal > 0 && (
-                <div className="relative mt-3">
-                  <ProgressIndicator pct={monthProgress.pct} tone={monthProgress.metaTone} />
-                </div>
-              )}
-            </KpiCard>
+            />
           )
         )}
       </KpiRow>
