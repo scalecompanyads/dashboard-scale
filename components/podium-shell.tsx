@@ -13,7 +13,7 @@ export function initials(name: string) {
 
 export function TrophyIcon({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className}>
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className={className}>
       <path d="M8 4h8v5a4 4 0 0 1-8 0V4Z" />
       <path d="M8 5H4.5a1 1 0 0 0-1 1.2c.4 1.9 1.6 3.5 3.5 4" />
       <path d="M16 5h3.5a1 1 0 0 1 1 1.2c-.4 1.9-1.6 3.5-3.5 4" />
@@ -24,8 +24,7 @@ export function TrophyIcon({ className }: { className?: string }) {
   );
 }
 
-// SVG crown (replaces the 👑 emoji) — a sharper, brand-consistent mark for
-// 1st place that takes a drop-shadow glow the way an emoji glyph can't.
+// Coroa do 1º lugar, em SVG (substitui o emoji).
 export function CrownIcon({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" className={className}>
@@ -43,7 +42,7 @@ export const PODIUM_MATERIAL = {
   1: {
     order: "order-2",
     avatarSize: "h-28 w-28 text-3xl",
-    ring: "border-accent-light shadow-[0_0_26px_var(--accent-primary-glow)]",
+    ring: "border-accent-light",
     width: 128,
     height: 148,
     capHeight: 30,
@@ -56,16 +55,15 @@ export const PODIUM_MATERIAL = {
     frontHighlight: "linear-gradient(180deg, rgba(255,255,255,0.4), transparent 45%)",
     // extra bright line right along the dome's top edge — the "raised
     // luminous line" only 1st place gets, on top of the shared edgeGlow
-    edgeGlow:
-      "inset 0 1px 0 rgba(255,255,255,0.5), inset 0 0 30px var(--accent-primary-soft), 0 -1px 0 rgba(255,255,255,0.9), 0 -6px 16px rgba(140,182,255,0.7)",
-    dropShadow: "drop-shadow(0 8px 20px rgba(58,67,227,0.55)) drop-shadow(0 22px 26px rgba(0,0,0,0.55))",
+    edgeGlow: "inset 0 1px 0 rgba(255,255,255,0.45)",
+    dropShadow: "drop-shadow(0 16px 20px rgba(0,0,0,0.45))",
     numberColor: "#ffffff",
     metallicTexture: undefined as string | undefined,
   },
   2: {
     order: "order-1",
     avatarSize: "h-20 w-20 text-xl",
-    ring: "border-accent-light/80 shadow-[0_0_18px_var(--accent-primary-glow)]",
+    ring: "border-white/40",
     width: 96,
     height: 100,
     capHeight: 22,
@@ -83,7 +81,7 @@ export const PODIUM_MATERIAL = {
   3: {
     order: "order-3",
     avatarSize: "h-20 w-20 text-xl",
-    ring: "border-accent-light/60 shadow-[0_0_14px_var(--accent-primary-glow)]",
+    ring: "border-white/20",
     width: 96,
     height: 74,
     capHeight: 18,
@@ -142,7 +140,7 @@ export function Pedestal({ rank }: { rank: PodiumRank }) {
           {m.metallicTexture && <div className="absolute inset-0" style={{ background: m.metallicTexture }} aria-hidden />}
           <div className="relative flex h-full items-center justify-center">
             <span
-              className="font-black leading-none"
+              className="font-semibold leading-none tabular-nums"
               style={{
                 color: m.numberColor,
                 fontSize: rank === 4 ? "clamp(13px,3cqw,19px)" : "clamp(18px,5cqw,30px)",
@@ -175,9 +173,9 @@ export function EmptyPodiumSlot({ rank, surface = "dark" }: { rank: PodiumRank; 
           <path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8" />
         </svg>
       </div>
-      <p className={`text-[clamp(13px,2.4cqw,17px)] font-bold ${t.placeholder}`}>---</p>
-      <p className={`text-[clamp(18px,5.5cqw,28px)] font-black ${t.dash}`}>—</p>
-      <p className={`mb-1 text-[clamp(11px,2cqw,14px)] font-semibold ${t.label}`}>sem dados</p>
+      <p className={`text-[clamp(13px,2.4cqw,17px)] font-medium ${t.placeholder}`}>---</p>
+      <p className={`text-[clamp(18px,5.5cqw,28px)] font-medium ${t.dash}`}>—</p>
+      <p className={`mb-1 text-[clamp(11px,2cqw,14px)] ${t.label}`}>sem dados</p>
       <div className="opacity-50">
         <Pedestal rank={rank} />
       </div>
@@ -185,10 +183,10 @@ export function EmptyPodiumSlot({ rank, surface = "dark" }: { rank: PodiumRank; 
   );
 }
 
-const SHELL_TEXT: Record<PodiumSurface, { title: string; subtitle: string; glow: string; radialGlow: string }> = {
-  dark: { title: "text-primary", subtitle: "text-muted", glow: "from-accent-primary/25 via-accent-light/8", radialGlow: "bg-accent-light/10" },
-  white: { title: "text-ink-strong", subtitle: "text-ink-secondary", glow: "from-accent-primary/20 via-accent-light/8", radialGlow: "bg-accent-light/8" },
-  blue: { title: "text-white", subtitle: "text-white/70", glow: "from-white/25 via-white/10", radialGlow: "bg-white/12" },
+const SHELL_TEXT: Record<PodiumSurface, { title: string; subtitle: string; iconBubble: string }> = {
+  dark: { title: "text-primary", subtitle: "text-muted", iconBubble: "bg-white/[0.05] text-secondary" },
+  white: { title: "text-ink-strong", subtitle: "text-ink-secondary", iconBubble: "bg-black/[0.05] text-ink-secondary" },
+  blue: { title: "text-white", subtitle: "text-white/70", iconBubble: "bg-white/15 text-white" },
 };
 
 export function PodiumShell({
@@ -211,20 +209,17 @@ export function PodiumShell({
   const t = SHELL_TEXT[surface];
   return (
     <div className={`relative flex h-full flex-col overflow-hidden ${panelClass(surface)} pb-3`} style={{ ...panelStyle(surface), containerType: "inline-size" }}>
-      {/* 1st place casts light straight up through the card, like the block is the light source — white-based on the blue card (a blue glow would vanish into it), brand-blue-based on the white card */}
-      <div className={`pointer-events-none absolute bottom-0 left-1/2 h-[85%] w-36 -translate-x-1/2 bg-gradient-to-t ${t.glow} to-transparent blur-xl`} aria-hidden />
-      {/* discreet radial glow behind 1st place specifically, higher up than the bottom light beam */}
-      <div className={`pointer-events-none absolute left-1/2 top-[38%] h-40 w-40 -translate-x-1/2 -translate-y-1/2 rounded-full ${t.radialGlow} blur-2xl`} aria-hidden />
-
       <div className="relative mb-3">
         {/* cqw (container-query width, tied to this card's own rendered
             width) instead of a flat px size — grows on a wide TV layout
             without touching how it looks at normal desktop widths */}
-        <h3 className={`font-display flex items-center gap-2 text-[clamp(15px,2.4cqw,19px)] font-bold ${t.title}`}>
-          <TrophyIcon className="text-gold" />
+        <h3 className={`flex items-center gap-2.5 text-[clamp(15px,2.4cqw,19px)] font-medium ${t.title}`}>
+          <span className={`flex h-8 w-8 items-center justify-center rounded-full ${t.iconBubble}`}>
+            <TrophyIcon />
+          </span>
           {title}
         </h3>
-        {subtitle && <p className={`mt-0.5 pl-[21px] text-[clamp(11px,1.8cqw,13px)] font-medium ${t.subtitle}`}>{subtitle}</p>}
+        {subtitle && <p className={`mt-1 pl-[42px] text-[clamp(11px,1.8cqw,13px)] ${t.subtitle}`}>{subtitle}</p>}
       </div>
 
       {/* pedestals sit close to the card's own bottom edge, as if rising

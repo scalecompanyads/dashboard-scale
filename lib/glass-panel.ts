@@ -2,30 +2,30 @@ import type { CSSProperties } from "react";
 
 export type PanelSurface = "dark" | "white" | "blue";
 
-// Solid, opaque cards (editorial — no glass/blur), color-blocked per surface:
-// dark = flat black with a faint accent tint bleeding in; white = a plain
-// white card; blue = a bold solid blue block. Mixing white/blue across the
-// funnel + podiums (instead of every panel being the same dark tone) is
-// what gives that row its "mesclado" editorial rhythm.
+// Painéis do funil e dos pódios. Mesmas três superfícies de antes —
+// grafite, branco e o azul da marca, que dão o ritmo "mesclado" daquela
+// fileira — agora com o canto de 20px e sem sombra: no tema escuro a
+// profundidade vem do degrau de cor.
 export function panelClass(surface: PanelSurface): string {
-  const base = "rounded-card border p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_14px_35px_rgba(0,0,0,0.35)]";
-  if (surface === "white") return `${base} border-black/10`;
-  if (surface === "blue") return `${base} border-white/15`;
-  return `${base} border-white/15`;
+  const base = "rounded-card border p-5";
+  if (surface === "white") return `${base} border-black/5`;
+  if (surface === "blue") return `${base} border-white/10`;
+  return `${base} border-white/[0.06]`;
 }
 
 export function panelStyle(surface: PanelSurface): CSSProperties {
-  if (surface === "white") {
-    return { backgroundImage: "linear-gradient(160deg, #ffffff 0%, #ffffff 100%)", boxShadow: "0 14px 35px rgba(0,0,0,0.5)" };
-  }
-  if (surface === "blue") {
-    return {
-      backgroundImage:
-        "linear-gradient(160deg, color-mix(in srgb, var(--color-accent-primary) 100%, white 8%) 0%, var(--color-accent-primary) 55%, color-mix(in srgb, var(--color-accent-primary) 88%, black) 100%)",
-    };
-  }
-  return { backgroundImage: "linear-gradient(160deg, rgba(58,67,227,0.14) 0%, var(--color-surface-solid) 42%, var(--color-surface-solid) 100%)" };
+  if (surface === "white") return { backgroundColor: "#ffffff" };
+  if (surface === "blue") return { backgroundImage: BLUE_SURFACE };
+  return { backgroundColor: "var(--color-surface-solid)" };
 }
+
+/**
+ * O azul de destaque. Um degradê só de tom, dentro do próprio azul da marca
+ * (um pouco mais claro no canto de cima, um pouco mais fundo embaixo) — dá
+ * volume ao card sem trazer outra cor.
+ */
+export const BLUE_SURFACE =
+  "radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--color-accent-primary) 78%, white) 0%, transparent 55%), linear-gradient(160deg, var(--color-accent-primary) 0%, color-mix(in srgb, var(--color-accent-primary) 78%, black) 100%)";
 
 // Back-compat named export for any lingering dark-surface-only consumer.
 export const glassPanelClass = panelClass("dark");

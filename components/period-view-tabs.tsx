@@ -27,7 +27,7 @@ function ChevronRight() {
 }
 
 const stepperClass =
-  "flex h-[30px] w-[30px] items-center justify-center rounded-none border border-hairline-strong bg-bg-secondary text-secondary transition-colors duration-200 hover:border-accent-light hover:text-white disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-hairline-strong disabled:hover:text-secondary";
+  "flex h-9 w-9 items-center justify-center rounded-full border border-white/[0.08] bg-bg-secondary text-secondary transition-colors duration-200 hover:border-white/20 hover:text-primary disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-white/[0.08] disabled:hover:text-secondary";
 
 export function PeriodViewTabs({
   view,
@@ -125,7 +125,7 @@ export function PeriodViewTabs({
             <ChevronRight />
           </button>
 
-          <span className="whitespace-nowrap text-[11.5px] font-medium text-muted">{label}</span>
+          <span className="whitespace-nowrap text-[12px] text-muted">{label}</span>
         </div>
       )}
     </div>

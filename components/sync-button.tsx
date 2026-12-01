@@ -3,6 +3,28 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
+function RefreshIcon({ spinning }: { spinning: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="15"
+      height="15"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={spinning ? "animate-spin" : undefined}
+      aria-hidden
+    >
+      <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+      <path d="M21 4v5h-5" />
+    </svg>
+  );
+}
+
+// Com a atualização automática (components/live-refresh.tsx) o botão virou
+// exceção, não rotina: força uma rodada completa agora, sem esperar o minuto.
 export function SyncButton() {
   const router = useRouter();
   const [pending, setPending] = useState(false);
@@ -27,18 +49,16 @@ export function SyncButton() {
     <button
       onClick={handleClick}
       disabled={pending}
-      title={failed ? "Falha ao sincronizar — tente novamente." : undefined}
+      title={failed ? "Falha ao sincronizar — tente novamente" : "Sincronizar agora"}
       className={
-        "flex items-center gap-1.5 rounded-none border px-3.5 py-1.5 text-[12.5px] font-bold transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-60 " +
+        "flex h-9 items-center gap-2 rounded-full px-4 text-[13px] font-medium transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-60 " +
         (failed
-          ? "border-red-500/40 bg-red-500/[0.08] text-red-400 hover:border-red-400 hover:bg-red-500/20"
-          : "border-accent-primary/30 bg-accent-primary/[0.08] text-accent-light hover:border-transparent hover:bg-gradient-to-r hover:from-accent-primary hover:to-accent-light hover:text-ink-strong hover:shadow-[0_0_22px_var(--accent-primary-glow)]")
+          ? "bg-status-critical/15 text-status-critical-light hover:bg-status-critical/25"
+          : "bg-white text-ink-strong hover:bg-white/85")
       }
     >
-      <span className={pending ? "inline-block animate-spin" : ""} aria-hidden>
-        {failed ? "⚠" : "↻"}
-      </span>
-      {pending ? "Sincronizando…" : failed ? "Falhou — tentar de novo" : "Atualizar"}
+      <RefreshIcon spinning={pending} />
+      {pending ? "Sincronizando" : failed ? "Tentar de novo" : "Atualizar"}
     </button>
   );
 }

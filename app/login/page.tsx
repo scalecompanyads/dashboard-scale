@@ -32,16 +32,15 @@ export default function LoginPage() {
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-canvas px-4">
-      <div className="relative w-full max-w-sm overflow-hidden rounded-card border border-white/15 bg-surface-solid p-8 shadow-[0_20px_60px_rgba(0,0,0,0.5)]">
-        <div className="absolute inset-x-0 top-0 h-[3px] bg-accent-primary" aria-hidden />
+      <div className="relative w-full max-w-sm overflow-hidden rounded-card border border-white/[0.06] bg-surface-solid p-8">
         <div className="mb-8 flex flex-col items-center gap-3">
           <ScaleLogo size="lg" />
-          <h1 className="text-lg font-semibold text-primary">Dashboard Comercial</h1>
+          <h1 className="text-lg font-medium text-primary">Dashboard comercial</h1>
         </div>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="email" className="text-xs font-semibold uppercase tracking-wide text-muted">
+            <label htmlFor="email" className="text-[13px] text-secondary">
               E-mail
             </label>
             <input
@@ -51,13 +50,13 @@ export default function LoginPage() {
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="rounded-none border border-hairline bg-black/30 px-3 py-2.5 text-sm text-primary outline-none transition focus:border-accent-primary focus:shadow-[0_0_0_3px_var(--accent-primary-soft)]"
+              className="rounded-full border border-white/[0.08] bg-bg-secondary px-4 py-2.5 text-sm text-primary outline-none transition-colors focus:border-accent-light"
               autoFocus
             />
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="password" className="text-xs font-semibold uppercase tracking-wide text-muted">
+            <label htmlFor="password" className="text-[13px] text-secondary">
               Senha
             </label>
             <input
@@ -67,12 +66,12 @@ export default function LoginPage() {
               autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="rounded-none border border-hairline bg-black/30 px-3 py-2.5 text-sm text-primary outline-none transition focus:border-accent-primary focus:shadow-[0_0_0_3px_var(--accent-primary-soft)]"
+              className="rounded-full border border-white/[0.08] bg-bg-secondary px-4 py-2.5 text-sm text-primary outline-none transition-colors focus:border-accent-light"
             />
           </div>
 
           {error && (
-            <p className="rounded-none border border-status-critical/30 bg-status-critical/10 px-3 py-2 text-sm text-status-critical">
+            <p className="rounded-[12px] bg-status-critical/15 px-4 py-2.5 text-sm text-status-critical-light">
               {error}
             </p>
           )}
@@ -80,7 +79,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={pending}
-            className="mt-2 rounded-none bg-gradient-to-r from-accent-primary to-accent-light px-4 py-2.5 text-sm font-bold text-ink-strong shadow-[0_0_20px_var(--accent-primary-glow)] transition hover:shadow-[0_0_28px_var(--accent-primary-glow)] disabled:opacity-60"
+            className="mt-2 rounded-full bg-white px-4 py-2.5 text-sm font-medium text-ink-strong transition-colors hover:bg-white/85 disabled:opacity-60"
           >
             {pending ? "Entrando…" : "Entrar"}
           </button>

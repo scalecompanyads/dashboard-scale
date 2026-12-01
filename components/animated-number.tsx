@@ -78,5 +78,19 @@ export function AnimatedNumber({
   }, [value]);
 
   if (value == null) return <>{fallback}</>;
-  return <>{formatValue(display, format)}</>;
+  const text = formatValue(display, format);
+
+  // "R$" menor e apagado, o valor em destaque: o olho lê o número, não a
+  // moeda — que é a mesma em todo card. Vale também para "-R$" e "+R$".
+  const currency = /^([+-]?)R\$\s?(.*)$/.exec(text);
+  if (currency && (format.type === "currency" || format.type === "currencyCompact")) {
+    return (
+      <>
+        {currency[1]}
+        <span className="mr-[0.15em] align-baseline text-[0.55em] font-normal opacity-55">R$</span>
+        {currency[2]}
+      </>
+    );
+  }
+  return <>{text}</>;
 }

@@ -69,7 +69,7 @@ export function ClosedDealsTable({ closings }: { closings: Lead[] }) {
     <div className={tableShellClass}>
       <div className={tableHeaderWrapClass}>
         <span className={tableHeaderTitleClass}>Clientes Fechados</span>
-        <span className="text-[11px] font-medium text-muted">{sorted.length} no período</span>
+        <span className="text-[12px] text-muted">{sorted.length} no período</span>
       </div>
       <div className={tableScrollClass}>
         <table className="w-full border-separate border-spacing-0">
@@ -97,7 +97,7 @@ export function ClosedDealsTable({ closings }: { closings: Lead[] }) {
                     <td className={tdNameClass}>
                       {item.item_name || "—"}
                       {isNew && (
-                        <span className="badge-new-deal ml-2 inline-flex items-center gap-1 rounded-none bg-status-good/15 px-2 py-0.5 align-middle text-[10px] font-extrabold uppercase tracking-wide text-status-good shadow-[0_0_10px_rgba(12,163,12,0.5)]">
+                        <span className="badge-new-deal ml-2 inline-flex items-center gap-1 rounded-full bg-status-good/15 px-2 py-0.5 align-middle text-[11px] font-medium text-status-good-light">
                           <SparkleIcon />
                           Novo
                         </span>

@@ -30,22 +30,21 @@ export function TopBar({ userEmail, children }: { userEmail: string | null; chil
   }
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-4 border-b border-hairline/70 px-1 pb-4">
+    <div className="flex flex-wrap items-center justify-between gap-4 px-1 pb-1">
       <div className="flex flex-wrap items-center gap-8">
         <ScaleLogo />
 
-        <nav className="flex items-center gap-1.5">
+        <nav className="flex items-center gap-1 rounded-full border border-white/[0.06] bg-surface-solid p-1">
           {TABS.map((tab) => {
             const active = pathname?.startsWith(tab.href);
             return (
               <Link
                 key={tab.href}
                 href={tab.href}
+                aria-current={active ? "page" : undefined}
                 className={
-                  "rounded-none border px-3.5 py-1.5 text-[13px] font-bold transition-all duration-200 " +
-                  (active
-                    ? "border-accent-primary/50 bg-white/[0.06] text-white shadow-[0_0_14px_rgba(58,67,227,0.18)]"
-                    : "border-transparent text-muted hover:text-white")
+                  "rounded-full px-4 py-1.5 text-[13.5px] font-medium transition-colors duration-200 " +
+                  (active ? "bg-white text-ink-strong" : "text-secondary hover:bg-white/[0.06] hover:text-primary")
                 }
               >
                 {tab.label}
@@ -58,8 +57,8 @@ export function TopBar({ userEmail, children }: { userEmail: string | null; chil
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex items-center gap-2.5">{children}</div>
         {userEmail && (
-          <div className="hidden items-center gap-2 rounded-none border border-hairline bg-white/[0.02] py-1 pl-1 pr-3 md:flex">
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-accent-primary to-accent-light text-[10px] font-extrabold text-white">
+          <div className="hidden items-center gap-2 rounded-full border border-white/[0.06] bg-surface-solid py-1 pl-1 pr-3.5 md:flex">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-accent-primary text-[11px] font-medium text-white">
               {userEmail[0]?.toUpperCase()}
             </span>
             <span className="text-[12px] text-secondary">{userEmail}</span>
@@ -67,10 +66,11 @@ export function TopBar({ userEmail, children }: { userEmail: string | null; chil
         )}
         <button
           onClick={handleSignOut}
-          className="flex items-center gap-1.5 rounded-none px-3 py-1.5 text-[12.5px] font-semibold text-secondary transition-all duration-200 hover:bg-white/[0.05] hover:text-white"
+          aria-label="Sair"
+          title="Sair"
+          className="flex h-9 w-9 items-center justify-center rounded-full border border-white/[0.06] bg-surface-solid text-secondary transition-colors duration-200 hover:border-white/[0.12] hover:text-primary"
         >
           <SignOutIcon />
-          Sair
         </button>
       </div>
     </div>

@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, Manrope } from "next/font/google";
 import localFont from "next/font/local";
-import { DotPattern } from "@/components/ui/dot-pattern";
-import { cn } from "@/lib/utils";
 import "./globals.css";
 
 const inter = Inter({
@@ -45,13 +43,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           inject attributes like cz-shortcut-listen into <body> before React hydrates,
           which otherwise falsely reports as a hydration mismatch. */}
       <body className="min-h-screen" suppressHydrationWarning>
-        <DotPattern
-          cr={1}
-          className={cn(
-            "fixed inset-0 -z-10 h-full w-full fill-accent-primary/10 md:fill-accent-primary/10",
-            "[mask-image:radial-gradient(ellipse_80%_60%_at_50%_-10%,white,transparent_75%)]"
-          )}
-        />
         {children}
       </body>
     </html>

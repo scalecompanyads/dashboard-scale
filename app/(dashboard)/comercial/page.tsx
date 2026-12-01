@@ -151,7 +151,7 @@ export default async function ComercialPage({
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="animate-enter flex flex-wrap items-center justify-between gap-3 rounded-none border border-hairline bg-white/[0.02] px-4 py-2.5">
+      <div className="animate-enter card-surface flex flex-wrap items-center justify-between gap-3 px-4 py-3">
         {/* Os dois grupos de aba andam juntos à esquerda e quebram linha
             juntos, para o seletor de mês continuar ancorado à direita. */}
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2">

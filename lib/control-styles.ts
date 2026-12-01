@@ -28,10 +28,10 @@
 // mais borda mais forte: o campo passa a se ler como campo, sem clarear a
 // página.
 export const controlClass =
-  "cursor-pointer appearance-none rounded-none border border-hairline-strong bg-bg-secondary py-1.5 pl-3 pr-7 text-[12.5px] font-semibold text-primary outline-none transition-colors duration-200 hover:border-accent-light focus:border-accent-primary [color-scheme:dark] [&_optgroup]:bg-bg-secondary [&_optgroup]:font-bold [&_optgroup]:text-muted [&_option]:bg-bg-secondary [&_option]:font-semibold [&_option]:text-primary";
+  "cursor-pointer appearance-none rounded-full border border-white/[0.08] bg-bg-secondary py-2 pl-4 pr-9 text-[13px] font-medium text-primary outline-none transition-colors duration-200 hover:border-white/20 focus:border-accent-light [color-scheme:dark] [&_optgroup]:bg-bg-secondary [&_optgroup]:font-medium [&_optgroup]:text-muted [&_option]:bg-bg-secondary [&_option]:font-normal [&_option]:text-primary";
 
 export const dateInputClass =
-  "cursor-pointer rounded-none border border-hairline-strong bg-bg-secondary px-2.5 py-1.5 text-[12.5px] font-semibold text-primary outline-none transition-colors duration-200 hover:border-accent-light focus:border-accent-primary [color-scheme:dark]";
+  "cursor-pointer rounded-full border border-white/[0.08] bg-bg-secondary px-4 py-2 text-[13px] font-medium text-primary outline-none transition-colors duration-200 hover:border-white/20 focus:border-accent-light [color-scheme:dark]";
 
 export const chevronBg =
   "url(\"data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e\")";
@@ -40,21 +40,20 @@ export const chevronBg =
 export const chevronStyle = {
   backgroundImage: chevronBg,
   backgroundRepeat: "no-repeat",
-  backgroundPosition: "right 8px center",
+  backgroundPosition: "right 12px center",
   backgroundSize: "14px",
 } as const;
 
-/** Trilho das pills de aba (Fechamentos, Visão). */
-export const tabTrackClass = "flex items-center gap-1 rounded-none bg-black/20 p-1";
+/** Trilho das pills de aba (Fechamentos, Visão). A aba ativa é branca com
+ * texto escuro, igual à navegação do topo: o azul fica para o dado. */
+export const tabTrackClass = "flex items-center gap-1 rounded-full border border-white/[0.06] bg-bg-secondary p-1";
 
 export function tabClass(active: boolean) {
   return (
-    "rounded-none px-3 py-1.5 text-[12.5px] font-bold transition-all duration-200 " +
-    (active
-      ? "bg-gradient-to-r from-accent-primary to-accent-light text-ink-strong shadow-[0_0_14px_var(--accent-primary-glow)]"
-      : "text-secondary hover:text-white")
+    "rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors duration-200 " +
+    (active ? "bg-white text-ink-strong" : "text-secondary hover:bg-white/[0.06] hover:text-primary")
   );
 }
 
 /** O rótulo que nomeia cada grupo de filtro ("Fechamentos", "Visão"). */
-export const filterKickerClass = "font-display text-[12px] font-bold uppercase tracking-wider text-accent-primary";
+export const filterKickerClass = "text-[13px] font-medium text-muted";
