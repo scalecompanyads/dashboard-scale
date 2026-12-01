@@ -24,8 +24,7 @@ export function TrophyIcon({ className }: { className?: string }) {
   );
 }
 
-// SVG crown (replaces the 👑 emoji) — a sharper, brand-consistent mark for
-// 1st place that takes a drop-shadow glow the way an emoji glyph can't.
+// Coroa do 1º lugar em SVG (no lugar do emoji), sem brilho.
 export function CrownIcon({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" className={className}>
@@ -43,7 +42,7 @@ export const PODIUM_MATERIAL = {
   1: {
     order: "order-2",
     avatarSize: "h-28 w-28 text-3xl",
-    ring: "border-accent-light shadow-[0_0_26px_var(--accent-primary-glow)]",
+    ring: "border-accent-light",
     width: 128,
     height: 148,
     capHeight: 30,
@@ -53,19 +52,17 @@ export const PODIUM_MATERIAL = {
       "linear-gradient(135deg, color-mix(in srgb, var(--color-accent-light) 55%, white) 0%, var(--color-accent-light) 48%, var(--color-accent-primary) 100%)",
     frontGradient:
       "linear-gradient(180deg, var(--color-accent-light) 0%, var(--color-accent-primary) 52%, color-mix(in srgb, var(--color-accent-primary) 55%, black) 100%)",
-    frontHighlight: "linear-gradient(180deg, rgba(255,255,255,0.4), transparent 45%)",
-    // extra bright line right along the dome's top edge — the "raised
-    // luminous line" only 1st place gets, on top of the shared edgeGlow
-    edgeGlow:
-      "inset 0 1px 0 rgba(255,255,255,0.5), inset 0 0 30px var(--accent-primary-soft), 0 -1px 0 rgba(255,255,255,0.9), 0 -6px 16px rgba(140,182,255,0.7)",
-    dropShadow: "drop-shadow(0 8px 20px rgba(58,67,227,0.55)) drop-shadow(0 22px 26px rgba(0,0,0,0.55))",
+    frontHighlight: "linear-gradient(180deg, rgba(255,255,255,0.18), transparent 45%)",
+    // só a aresta de cima, fina — sem halo em volta
+    edgeGlow: "inset 0 1px 0 rgba(255,255,255,0.35)",
+    dropShadow: "none",
     numberColor: "#ffffff",
     metallicTexture: undefined as string | undefined,
   },
   2: {
     order: "order-1",
     avatarSize: "h-20 w-20 text-xl",
-    ring: "border-accent-light/80 shadow-[0_0_18px_var(--accent-primary-glow)]",
+    ring: "border-accent-light/70",
     width: 96,
     height: 100,
     capHeight: 22,
@@ -73,7 +70,7 @@ export const PODIUM_MATERIAL = {
     frontGradient: "linear-gradient(180deg, #c7d0dc 0%, #8d97a6 55%, #545e6c 100%)",
     frontHighlight: "linear-gradient(180deg, rgba(255,255,255,0.35), transparent 45%)",
     edgeGlow: "inset 0 1px 0 rgba(255,255,255,0.55), inset 0 0 22px rgba(184,196,214,0.2)",
-    dropShadow: "drop-shadow(0 16px 20px rgba(0,0,0,0.5))",
+    dropShadow: "none",
     numberColor: "#1a2030",
     // brushed-aluminum stripes — makes the "metal" read as metal instead
     // of a flat gray fill
@@ -83,7 +80,7 @@ export const PODIUM_MATERIAL = {
   3: {
     order: "order-3",
     avatarSize: "h-20 w-20 text-xl",
-    ring: "border-accent-light/60 shadow-[0_0_14px_var(--accent-primary-glow)]",
+    ring: "border-accent-light/50",
     width: 96,
     height: 74,
     capHeight: 18,
@@ -93,7 +90,7 @@ export const PODIUM_MATERIAL = {
     frontGradient: "linear-gradient(180deg, #363c44 0%, #262a30 55%, #14161a 100%)",
     frontHighlight: "linear-gradient(180deg, rgba(255,255,255,0.16), transparent 45%)",
     edgeGlow: "inset 0 1px 0 rgba(255,255,255,0.2), inset 0 0 16px rgba(0,0,0,0.3)",
-    dropShadow: "drop-shadow(0 12px 16px rgba(0,0,0,0.5))",
+    dropShadow: "none",
     numberColor: "#d6dae1",
     metallicTexture: undefined as string | undefined,
   },
@@ -108,7 +105,7 @@ export const PODIUM_MATERIAL = {
     frontGradient: "linear-gradient(180deg, #1e2125 0%, #17191c 55%, #0a0b0c 100%)",
     frontHighlight: "linear-gradient(180deg, rgba(255,255,255,0.08), transparent 45%)",
     edgeGlow: "inset 0 1px 0 rgba(255,255,255,0.1), inset 0 0 10px rgba(0,0,0,0.3)",
-    dropShadow: "drop-shadow(0 8px 12px rgba(0,0,0,0.45))",
+    dropShadow: "none",
     numberColor: "#8a92a0",
     metallicTexture: undefined as string | undefined,
   },
@@ -146,7 +143,6 @@ export function Pedestal({ rank }: { rank: PodiumRank }) {
               style={{
                 color: m.numberColor,
                 fontSize: rank === 4 ? "clamp(13px,3cqw,19px)" : "clamp(18px,5cqw,30px)",
-                textShadow: "0 2px 6px rgba(0,0,0,0.45)",
               }}
             >
               {rank}º
@@ -185,10 +181,10 @@ export function EmptyPodiumSlot({ rank, surface = "dark" }: { rank: PodiumRank; 
   );
 }
 
-const SHELL_TEXT: Record<PodiumSurface, { title: string; subtitle: string; glow: string; radialGlow: string }> = {
-  dark: { title: "text-primary", subtitle: "text-muted", glow: "from-accent-primary/25 via-accent-light/8", radialGlow: "bg-accent-light/10" },
-  white: { title: "text-ink-strong", subtitle: "text-ink-secondary", glow: "from-accent-primary/20 via-accent-light/8", radialGlow: "bg-accent-light/8" },
-  blue: { title: "text-white", subtitle: "text-white/70", glow: "from-white/25 via-white/10", radialGlow: "bg-white/12" },
+const SHELL_TEXT: Record<PodiumSurface, { title: string; subtitle: string }> = {
+  dark: { title: "text-primary", subtitle: "text-muted" },
+  white: { title: "text-ink-strong", subtitle: "text-ink-secondary" },
+  blue: { title: "text-white", subtitle: "text-white/70" },
 };
 
 export function PodiumShell({
@@ -211,10 +207,6 @@ export function PodiumShell({
   const t = SHELL_TEXT[surface];
   return (
     <div className={`relative flex h-full flex-col overflow-hidden ${panelClass(surface)} pb-3`} style={{ ...panelStyle(surface), containerType: "inline-size" }}>
-      {/* 1st place casts light straight up through the card, like the block is the light source — white-based on the blue card (a blue glow would vanish into it), brand-blue-based on the white card */}
-      <div className={`pointer-events-none absolute bottom-0 left-1/2 h-[85%] w-36 -translate-x-1/2 bg-gradient-to-t ${t.glow} to-transparent blur-xl`} aria-hidden />
-      {/* discreet radial glow behind 1st place specifically, higher up than the bottom light beam */}
-      <div className={`pointer-events-none absolute left-1/2 top-[38%] h-40 w-40 -translate-x-1/2 -translate-y-1/2 rounded-full ${t.radialGlow} blur-2xl`} aria-hidden />
 
       <div className="relative mb-3">
         {/* cqw (container-query width, tied to this card's own rendered

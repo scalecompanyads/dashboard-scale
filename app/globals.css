@@ -21,7 +21,7 @@
  */
 @theme {
   /* surfaces — glass: translúcidas sobre o fundo, não chapadas */
-  --color-canvas: #000000; /* preto puro do site institucional */
+  --color-canvas: #09090b; /* grafite quase preto, um degrau abaixo dos cards (#131417) */
   --color-bg-secondary: #101317; /* segundo tom de preto do site institucional */
   --color-surface-1: rgba(0, 0, 0, 0.75); /* cards translúcidos — só onde o blur ainda é funcional (sticky headers) */
   --color-surface-2: rgba(0, 0, 0, 0.85); /* cards em destaque */
@@ -83,11 +83,9 @@ html {
 }
 
 body {
+  /* Chapado: a cor da tela fica com o dado (funil, card do TCV, pódios),
+     não com o fundo. */
   background-color: var(--color-canvas);
-  background-image:
-    radial-gradient(circle at 12% 0%, rgba(58, 67, 227, 0.05), transparent 45%),
-    radial-gradient(circle at 88% 15%, rgba(88, 141, 255, 0.032), transparent 40%),
-    radial-gradient(circle at 30% 90%, rgba(58, 67, 227, 0.028), transparent 45%);
   color: var(--color-primary);
 }
 

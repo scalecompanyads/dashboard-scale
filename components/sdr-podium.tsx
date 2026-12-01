@@ -27,7 +27,7 @@ function SdrSlot({ rank, sdr, meta }: { rank: PodiumRank; sdr?: SdrStats; meta?:
   return (
     <div className={`relative flex flex-col items-center gap-2.5 ${m.order}`}>
       {rank === 1 && (
-        <span className="absolute -top-8 text-3xl drop-shadow-[0_2px_10px_rgba(245,179,1,0.65)]" aria-hidden>
+        <span className="absolute -top-8 text-3xl" aria-hidden>
           👑
         </span>
       )}
