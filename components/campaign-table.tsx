@@ -34,7 +34,7 @@ const COLUMNS: { label: string; hint?: string }[] = [
 ];
 
 const thClass =
-  "sticky top-0 z-10 whitespace-nowrap border-b border-white/[0.06] bg-surface-1 px-4 py-3 text-center text-[clamp(12px,0.75cqw,14px)] font-normal text-muted backdrop-blur-md";
+  "sticky top-0 z-10 whitespace-nowrap bg-surface-1 px-4 py-3 text-center text-[clamp(11.5px,0.75cqw,14px)] font-bold uppercase tracking-wide text-muted backdrop-blur-xl";
 const thLeftClass = `${thClass} text-left`;
 const tdClass = "whitespace-nowrap border-b border-hairline/70 px-4 py-3.5 text-center text-[clamp(14px,0.9cqw,17px)]";
 const tdNum = `${tdClass} font-bold tabular-nums text-primary`;
@@ -45,7 +45,7 @@ export function CampaignTable({ campaigns }: { campaigns: CampaignRow[] }) {
     <div className={tableShellClass}>
       <div className={tableHeaderWrapClass}>
         <span className={tableHeaderTitleClass}>Por Campanha</span>
-        <span className="text-[12px] text-muted">
+        <span className="text-[11px] font-medium text-muted">
           {campaigns.length} {campaigns.length === 1 ? "campanha" : "campanhas"} · meta CPL {fmtBRL(META_CPL)} · conversão {META_TAXA_CONVERSAO}%
         </span>
       </div>
@@ -71,7 +71,7 @@ export function CampaignTable({ campaigns }: { campaigns: CampaignRow[] }) {
               campaigns.map((c) => (
                 <tr key={c.name} className={trBaseClass}>
                   <td className={`${tdClass} whitespace-normal text-left`}>
-                    <span className="block max-w-[320px] truncate font-medium text-primary" title={c.name}>
+                    <span className="block max-w-[320px] truncate font-bold text-primary" title={c.name}>
                       {c.name}
                     </span>
                   </td>

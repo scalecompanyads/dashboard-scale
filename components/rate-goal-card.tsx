@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AnimatedNumber } from "@/components/animated-number";
+import { CardSpotlight } from "@/components/card-spotlight";
 import { ProgressIndicator } from "@/components/progress-indicator";
 import type { RateProgress } from "@/lib/metrics/goal-pacing";
 import type { GoalAccent } from "@/lib/metrics/goal-pacing";
@@ -88,23 +89,30 @@ export function RateGoalCard({
   const color = ACCENT_VAR[progress.accent];
 
   return (
-    <div
-      className="group relative flex h-full min-w-0 flex-col items-start overflow-hidden rounded-card border border-white/[0.06] bg-surface-solid p-4 transition-colors duration-200 hover:border-white/[0.12]"
-      style={{ containerType: "inline-size" }}
+    <CardSpotlight
+      className="group flex h-full min-w-0 flex-col items-start overflow-hidden rounded-card border border-white/12 p-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_14px_35px_rgba(0,0,0,0.3)] backdrop-blur-xl transition-all duration-200 hover:-translate-y-0.5 hover:brightness-125"
+      style={{
+        containerType: "inline-size",
+        backgroundImage: `linear-gradient(160deg, color-mix(in srgb, ${color} 10%, transparent) 0%, color-mix(in srgb, var(--color-surface-solid) 72%, transparent) 45%, color-mix(in srgb, var(--color-surface-solid) 72%, transparent) 100%)`,
+      }}
     >
-      <p className="mb-3 flex w-full min-w-0 items-center gap-2 text-left text-[clamp(12px,2.3cqw,16px)] font-medium leading-snug text-secondary">
-        <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: color }} aria-hidden />
-        <span className="line-clamp-2">{label}</span>
-      </p>
+      <div className="absolute inset-x-0 top-0 h-[3px]" style={{ backgroundColor: color }} aria-hidden />
+
+      <div className="relative mb-1.5 flex w-full items-start justify-start gap-1.5">
+        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: color, opacity: 0.55 }} aria-hidden />
+        <p className="font-display line-clamp-2 text-left text-[clamp(10px,2.1cqw,15px)] font-bold uppercase leading-snug tracking-wider text-white">
+          {label}
+        </p>
+      </div>
 
       <span
-        className="relative overflow-hidden whitespace-nowrap text-left font-medium leading-none tracking-tight tabular-nums text-primary"
-        style={{ fontSize: "clamp(1.05rem, 12.5cqw, 4.75rem)" }}
+        className="relative overflow-hidden whitespace-nowrap text-left font-extrabold leading-none tracking-tight tabular-nums text-primary"
+        style={{ fontSize: "clamp(1.05rem, 13cqw, 5rem)" }}
       >
         <AnimatedNumber value={of > 0 ? progress.rate : null} format={{ type: "percent", decimals: 1 }} />
       </span>
 
-      <div className="relative mt-2 flex w-full flex-wrap items-center gap-x-1.5 text-left text-[clamp(11px,2.3cqw,15px)] text-secondary">
+      <div className="relative mt-1 flex w-full flex-wrap items-center gap-x-1.5 text-left text-[clamp(11px,2.4cqw,16px)] font-medium text-secondary">
         <span className="tabular-nums">
           {done} de {of} {ofLabel}
         </span>
@@ -129,14 +137,15 @@ export function RateGoalCard({
                   setEditing(false);
                 }
               }}
-              className="w-14 rounded-full border border-accent-light bg-bg-secondary px-2 py-0.5 text-left font-medium tabular-nums text-primary outline-none"
+              className="w-14 rounded-none border border-accent-primary bg-canvas px-1 py-0.5 text-left font-bold tabular-nums text-primary outline-none"
             />
           </span>
         ) : (
           <button
             onClick={() => setEditing(true)}
             aria-label={`Editar meta de ${label.toLowerCase()}`}
-            className="inline-flex items-center gap-1 font-medium tabular-nums text-primary transition-colors duration-200 hover:text-accent-pale"
+            className="inline-flex items-center gap-1 rounded-none font-semibold tabular-nums transition-colors duration-200 hover:text-accent-light"
+            style={{ color }}
           >
             meta {Math.round(progress.target)}%
             <span className="opacity-0 transition-opacity duration-200 group-hover:opacity-100">
@@ -155,12 +164,12 @@ export function RateGoalCard({
           alarme), mas isto aqui só existe quando falta alguma coisa — pintá-lo
           de azul faria uma pendência parecer informação. */}
       {!editing && (
-        <p className="relative mt-1 text-left text-[clamp(10px,2.2cqw,15px)] font-medium tabular-nums">
+        <p className="relative mt-0.5 text-left text-[clamp(10px,2.2cqw,15px)] font-bold tabular-nums">
           {progress.reached ? (
-            <span className="text-status-good-light">Meta batida</span>
+            <span className="text-status-good">✓ meta batida</span>
           ) : progress.needed !== null ? (
-            <span className="text-status-critical-light">
-              {progress.needed === 1 ? "Falta" : "Faltam"} {progress.needed}{" "}
+            <span className="text-status-critical">
+              {progress.needed === 1 ? "falta" : "faltam"} {progress.needed}{" "}
               {progress.needed === 1 ? neededLabel.replace(/s$/, "") : neededLabel}
             </span>
           ) : (
@@ -173,19 +182,19 @@ export function RateGoalCard({
         <button
           onClick={() => post(null)}
           disabled={saving}
-          className="relative mt-0.5 text-left text-[clamp(10px,2.1cqw,14px)] text-muted underline decoration-dotted underline-offset-2 transition-colors duration-200 hover:text-white disabled:opacity-50"
+          className="relative mt-0.5 rounded-none text-left text-[clamp(10px,2.1cqw,14px)] font-medium text-muted underline decoration-dotted underline-offset-2 transition-colors duration-200 hover:text-white disabled:opacity-50"
         >
           voltar ao padrão
         </button>
       )}
 
       {of > 0 && (
-        <div className="relative mt-auto w-full pt-3">
+        <div className="relative mt-2 w-full">
           {/* A barra plota a TAXA, não a fração da meta — número herói e barra
               têm que contar a mesma história. */}
           <ProgressIndicator pct={progress.rate} tone={progress.tone} />
         </div>
       )}
-    </div>
+    </CardSpotlight>
   );
 }

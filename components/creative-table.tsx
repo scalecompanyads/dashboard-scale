@@ -35,7 +35,7 @@ const COLUMNS: { label: string; hint?: string }[] = [
 // actually study row by row. The Criativo column stays left-aligned (name +
 // thumbnail read better that way than centered).
 const thClass =
-  "sticky top-0 z-10 whitespace-nowrap border-b border-white/[0.06] bg-surface-1 px-4 py-3 text-center text-[clamp(12px,0.75cqw,14px)] font-normal text-muted backdrop-blur-md";
+  "sticky top-0 z-10 whitespace-nowrap bg-surface-1 px-4 py-3 text-center text-[clamp(11.5px,0.75cqw,14px)] font-bold uppercase tracking-wide text-muted backdrop-blur-xl";
 const thLeftClass = `${thClass} text-left`;
 const tdClass = "whitespace-nowrap border-b border-hairline/70 px-4 py-3.5 text-center text-[clamp(14px,0.9cqw,17px)]";
 const tdNum = `${tdClass} font-bold tabular-nums text-primary`;
@@ -45,11 +45,11 @@ function CreativeThumb({ url, name }: { url?: string; name: string }) {
   if (url) {
     return (
       // eslint-disable-next-line @next/next/no-img-element -- external Meta CDN URL, domain varies per creative
-      <img src={url} alt="" className="h-14 w-14 shrink-0 rounded-[12px] border border-white/[0.06] object-cover" loading="lazy" />
+      <img src={url} alt="" className="h-14 w-14 shrink-0 rounded-none border border-hairline object-cover" loading="lazy" />
     );
   }
   return (
-    <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[12px] bg-white/[0.05] text-[14px] font-medium text-secondary">
+    <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-none border border-hairline bg-white/[0.06] text-[14px] font-bold text-secondary">
       {name.slice(0, 2).toUpperCase()}
     </span>
   );
@@ -60,7 +60,7 @@ export function CreativeTable({ creatives, thumbnails }: { creatives: CreativeRo
     <div className={tableShellClass}>
       <div className={tableHeaderWrapClass}>
         <span className={tableHeaderTitleClass}>Por Criativo</span>
-        <span className="text-[12px] text-muted">
+        <span className="text-[11px] font-medium text-muted">
           {creatives.length} criativos · meta CPL {fmtBRL(META_CPL)} · conversão {META_TAXA_CONVERSAO}%
         </span>
       </div>
@@ -88,7 +88,7 @@ export function CreativeTable({ creatives, thumbnails }: { creatives: CreativeRo
                   <td className={`${tdClass} whitespace-normal text-left`}>
                     <div className="flex items-center justify-start gap-2.5">
                       <CreativeThumb url={c.adId ? thumbnails.get(c.adId) : undefined} name={c.name} />
-                      <span className="max-w-[220px] truncate text-left font-medium text-primary">{c.name}</span>
+                      <span className="max-w-[220px] truncate text-left font-bold text-primary">{c.name}</span>
                     </div>
                   </td>
                   <td className={tdNum}>{fmtBRL(c.spend)}</td>

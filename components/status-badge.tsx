@@ -5,16 +5,16 @@ export type StatusTone = "good" | "warning" | "critical" | "accent" | "neutral";
 // critical (its red is dark enough that white text clears 4.5:1 while dark
 // ink only reaches ~4:1).
 const TONE_CLASSES: Record<StatusTone, string> = {
-  good: "bg-status-good/15 text-status-good-light",
-  warning: "bg-status-warning/15 text-status-warning",
-  critical: "bg-status-critical/15 text-status-critical-light",
-  accent: "bg-accent-light/15 text-accent-pale",
-  neutral: "bg-white/[0.06] text-secondary",
+  good: "bg-status-good text-ink-strong shadow-[0_0_14px_rgba(12,163,12,0.45)]",
+  warning: "bg-status-warning text-ink-strong shadow-[0_0_14px_rgba(250,178,25,0.4)]",
+  critical: "bg-status-critical text-white shadow-[0_0_14px_rgba(208,59,59,0.45)]",
+  accent: "bg-gradient-to-r from-accent-primary to-accent-light text-ink-strong shadow-[0_0_14px_var(--accent-primary-glow)]",
+  neutral: "bg-white/[0.08] text-secondary border border-hairline-strong",
 };
 
 export function StatusBadge({ label, tone = "neutral" }: { label: React.ReactNode; tone?: StatusTone }) {
   return (
-    <span className={`inline-flex items-center justify-center rounded-full px-2.5 py-0.5 text-[12px] font-medium tabular-nums ${TONE_CLASSES[tone]}`}>
+    <span className={`inline-flex items-center justify-center rounded-none px-2.5 py-1 text-[11px] font-extrabold tabular-nums ${TONE_CLASSES[tone]}`}>
       {label}
     </span>
   );

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { PERSON_PHOTOS } from "@/lib/constants";
-import { CrownIcon, EmptyPodiumSlot, Pedestal, PodiumShell, initials, PODIUM_MATERIAL, type PodiumRank } from "@/components/podium-shell";
+import { EmptyPodiumSlot, Pedestal, PodiumShell, initials, PODIUM_MATERIAL, type PodiumRank } from "@/components/podium-shell";
 import { podiumTop3, type SdrStats } from "@/lib/metrics/sdrs";
 
 function SdrSlot({ rank, sdr, meta }: { rank: PodiumRank; sdr?: SdrStats; meta?: number }) {
@@ -17,16 +17,20 @@ function SdrSlot({ rank, sdr, meta }: { rank: PodiumRank; sdr?: SdrStats; meta?:
   // cards de taxa la em cima, para o podio nao inventar uma escala propria.
   const cor =
     meta === undefined || sdr.agendadas === 0
-      ? "text-accent-pale"
+      ? "text-accent-light"
       : bateu
-        ? "text-status-good-light"
+        ? "text-status-good"
         : pct >= meta * 0.7
-          ? "text-accent-pale"
-          : "text-status-critical-light";
+          ? "text-accent-light"
+          : "text-status-critical";
 
   return (
     <div className={`relative flex flex-col items-center gap-2.5 ${m.order}`}>
-      {rank === 1 && <CrownIcon className="absolute -top-7 text-gold" />}
+      {rank === 1 && (
+        <span className="absolute -top-8 text-3xl drop-shadow-[0_2px_10px_rgba(245,179,1,0.65)]" aria-hidden>
+          👑
+        </span>
+      )}
       {photo ? (
         <div className={`overflow-hidden rounded-full border-[3px] bg-canvas ${m.ring} ${m.avatarSize}`}>
           <Image
@@ -40,27 +44,27 @@ function SdrSlot({ rank, sdr, meta }: { rank: PodiumRank; sdr?: SdrStats; meta?:
         </div>
       ) : (
         <div
-          className={`flex items-center justify-center rounded-full border-[3px] bg-accent-primary font-medium text-white ${m.ring} ${m.avatarSize}`}
+          className={`flex items-center justify-center rounded-full border-[3px] bg-gradient-to-br from-accent-primary to-accent-light font-extrabold text-white ${m.ring} ${m.avatarSize}`}
         >
           {initials(sdr.name)}
         </div>
       )}
-      <p className="max-w-[75cqw] truncate text-[clamp(13px,2.6cqw,17px)] font-medium text-primary">{sdr.name.split(" ")[0]}</p>
+      <p className="max-w-[75cqw] truncate text-[clamp(13px,2.6cqw,17px)] font-bold text-primary">{sdr.name.split(" ")[0]}</p>
       {/* A meta entra como sufixo da linha que ja existia, e nao como linha
           nova: o PodiumShell tem altura fixa e alinha os slots por baixo
           (items-end + overflow-hidden), entao cada linha a mais empurra o
           conteudo para fora pelo topo — e corta justamente o 1o e o 2o, que
           sao os slots mais altos. A cor do percentual ja diz se bateu. */}
-      <p className={"text-[clamp(18px,5.5cqw,28px)] font-semibold leading-none tabular-nums " + cor}>
+      <p className={"text-[clamp(18px,5.5cqw,28px)] font-black leading-none tabular-nums " + cor}>
         {pct.toFixed(1)}%
       </p>
-      <p className="text-[clamp(12px,2.5cqw,16px)] text-secondary">
+      <p className="text-[clamp(12px,2.5cqw,16px)] font-semibold text-primary">
         {sdr.feitas} de {sdr.agendadas} ag.
         {meta !== undefined && sdr.agendadas > 0 && (
-          <span className={"font-medium " + cor}> · meta {Math.round(meta)}%</span>
+          <span className={"font-bold " + cor}> · {bateu ? "✓ " : ""}meta {Math.round(meta)}%</span>
         )}
       </p>
-      <p className="mb-1 text-[clamp(12px,2.4cqw,15px)] text-secondary">
+      <p className="mb-1 text-[clamp(12px,2.4cqw,15px)] font-medium text-primary">
         {sdr.contratos} contrato{sdr.contratos === 1 ? "" : "s"}
       </p>
       <Pedestal rank={rank} />

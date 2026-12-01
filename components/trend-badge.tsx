@@ -7,33 +7,30 @@ function pctChange(current: number, previous: number): number | null {
   return ((current - previous) / previous) * 100;
 }
 
-function Arrow({ direction }: { direction: "up" | "down" }) {
+// A small organic wave instead of a straight diagonal — reads as a real
+// trend line (like a stock chart), not a ramp. Same two control curves,
+// just mirrored vertically for the down case.
+function TrendSpark({ direction }: { direction: "up" | "down" }) {
+  const d =
+    direction === "up"
+      ? "M1,10 Q5,11 7,8 Q9,5 12,6 Q15,7 17,4 Q19,1 22,2 Q24,2.5 27,1"
+      : "M1,2 Q5,1 7,4 Q9,7 12,6 Q15,5 17,8 Q19,11 22,10 Q24,9.5 27,11";
   return (
-    <svg viewBox="0 0 10 10" width="8" height="8" fill="currentColor" aria-hidden>
-      {direction === "up" ? <path d="M5 1.5 9 8H1z" /> : <path d="M5 8.5 1 2h8z" />}
+    <svg viewBox="0 0 28 12" width="22" height="10" fill="none" aria-hidden>
+      <path d={d} stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
 
-// Chip de variação: seta + percentual dentro de uma pílula tingida, e o
-// "contra o quê" ao lado, em texto calmo. O tom da pílula carrega o sentido
-// (subiu/caiu), o resto da linha não compete com o número do card.
-const CHIP: Record<KpiSurface, { positive: string; negative: string; neutral: string; label: string }> = {
-  dark: {
-    positive: "bg-status-good/15 text-status-good-light",
-    negative: "bg-status-critical/15 text-status-critical-light",
-    neutral: "bg-white/[0.06] text-secondary",
-    label: "text-muted",
-  },
-  blue: {
-    positive: "bg-white/20 text-white",
-    negative: "bg-black/25 text-white",
-    neutral: "bg-white/15 text-white",
-    label: "text-white/70",
-  },
+// Same good/critical/neutral meaning on both surfaces, but the plain status
+// colors are unreadably low-contrast directly on the solid blue hero card,
+// so that one surface gets lighter tints instead.
+const TONE_BY_SURFACE: Record<KpiSurface, { positive: string; negative: string; neutral: string }> = {
+  dark: { positive: "text-status-good", negative: "text-status-critical", neutral: "text-muted" },
+  blue: { positive: "text-[#c2e8c2]", negative: "text-[#f3cece]", neutral: "text-white/75" },
 };
 
-/** "▲ 12,3% vs mês anterior" — não renderiza nada quando não há base de comparação. */
+/** Small "+12% vs mês anterior" indicator — renders nothing if there's no sane baseline. */
 export function TrendBadge({
   current,
   previous,
@@ -43,7 +40,7 @@ export function TrendBadge({
   current: number;
   previous: number;
   label?: string;
-  /** Precisa casar com o KpiCard onde o chip está, para a cor continuar legível. */
+  /** Must match the KpiCard this badge is rendered inside, so the color stays legible against that card's background. */
   surface?: KpiSurface;
 }) {
   const change = pctChange(current, previous);
@@ -51,17 +48,14 @@ export function TrendBadge({
 
   const positive = change >= 0.05;
   const negative = change <= -0.05;
-  const tones = CHIP[surface];
+  const tones = TONE_BY_SURFACE[surface];
   const tone = positive ? tones.positive : negative ? tones.negative : tones.neutral;
 
   return (
-    <span className="mt-3 inline-flex min-w-0 max-w-full items-center gap-2 text-[11.5px]">
-      <span className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 font-medium tabular-nums ${tone}`}>
-        {positive && <Arrow direction="up" />}
-        {negative && <Arrow direction="down" />}
-        {Math.abs(change).toFixed(1).replace(".", ",")}%
-      </span>
-      <span className={`truncate ${tones.label}`}>{label}</span>
+    <span className={`relative mt-1 inline-flex items-center gap-1.5 text-[11px] font-bold ${tone}`}>
+      {positive && <TrendSpark direction="up" />}
+      {negative && <TrendSpark direction="down" />}
+      {Math.abs(change).toFixed(1)}% {label}
     </span>
   );
 }

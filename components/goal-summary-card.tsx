@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { fmtBRL, fmtBRLCompact } from "@/lib/constants";
 import { AnimatedNumber } from "@/components/animated-number";
+import { CardSpotlight } from "@/components/card-spotlight";
 import { ProgressIndicator } from "@/components/progress-indicator";
 import type { GoalProgress, Pace, PeriodGoal } from "@/lib/metrics/goal-pacing";
 
@@ -87,24 +88,32 @@ export function GoalSummaryCard({
   const semMeta = periodGoal.source === "ausente";
 
   return (
-    <div
-      className="group relative flex h-full min-w-0 flex-col items-start overflow-hidden rounded-card border border-white/[0.06] bg-surface-solid p-4 transition-colors duration-200 hover:border-white/[0.12]"
-      style={{ containerType: "inline-size" }}
+    <CardSpotlight
+      className="group flex h-full min-w-0 flex-col items-start overflow-hidden rounded-card border border-white/15 p-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_14px_35px_rgba(0,0,0,0.3)] backdrop-blur-xl transition-all duration-200 hover:-translate-y-0.5 hover:brightness-125"
+      style={{
+        containerType: "inline-size",
+        backgroundImage:
+          "linear-gradient(160deg, color-mix(in srgb, var(--color-accent-primary) 26%, transparent) 0%, color-mix(in srgb, var(--color-accent-primary) 10%, var(--color-surface-solid)) 55%, color-mix(in srgb, var(--color-surface-solid) 82%, transparent) 100%)",
+      }}
     >
+      <div className="absolute inset-x-0 top-0 h-[3px] bg-accent-primary" aria-hidden />
 
       {!editing && (
         <button
           onClick={() => setEditing(true)}
           aria-label={`Editar ${label.toLowerCase()}`}
-          className="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white/[0.05] text-secondary opacity-0 transition-[opacity,background-color,color] duration-200 hover:bg-white/10 hover:text-primary focus-visible:opacity-100 group-hover:opacity-100"
+          className="absolute right-3 top-3 z-10 flex h-6 w-6 items-center justify-center rounded-none text-muted opacity-0 transition-opacity duration-200 hover:bg-white/[0.06] hover:text-accent-light group-hover:opacity-100"
         >
           <EditIcon />
         </button>
       )}
 
-      <p className="mb-3 line-clamp-2 pr-9 text-left text-[clamp(12px,2.3cqw,16px)] font-medium leading-snug text-secondary">
-        {label}
-      </p>
+      <div className="relative mb-1.5 flex w-full items-start justify-start gap-1.5">
+        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent-light opacity-70" aria-hidden />
+        <p className="font-display line-clamp-2 text-left text-[clamp(10px,2.1cqw,15px)] font-bold uppercase leading-snug tracking-wider text-white">
+          {label}
+        </p>
+      </div>
 
       {editing ? (
         <input
@@ -123,26 +132,26 @@ export function GoalSummaryCard({
               setEditing(false);
             }
           }}
-          className="relative w-full rounded-[12px] border border-accent-light bg-bg-secondary px-3 py-1.5 text-left font-medium leading-none tabular-nums text-primary outline-none"
-          style={{ fontSize: "clamp(1.05rem, 12.5cqw, 4.75rem)" }}
+          className="relative w-full rounded-none border border-accent-primary bg-canvas px-2 py-1 text-left font-bold leading-none tabular-nums text-primary outline-none"
+          style={{ fontSize: "clamp(1.05rem, 13cqw, 5rem)" }}
         />
       ) : (
         <span
-          className="relative overflow-hidden whitespace-nowrap text-left font-medium leading-none tracking-tight tabular-nums text-primary"
-          style={{ fontSize: "clamp(1.05rem, 12.5cqw, 4.75rem)" }}
+          className="relative overflow-hidden whitespace-nowrap text-left font-extrabold leading-none tracking-tight tabular-nums text-primary"
+          style={{ fontSize: "clamp(1.05rem, 13cqw, 5rem)" }}
         >
           <AnimatedNumber value={semMeta ? null : progress.pct} format={{ type: "percent" }} />
         </span>
       )}
 
-      <p className="relative mt-2 text-left text-[clamp(11px,2.3cqw,15px)] tabular-nums text-secondary">
+      <p className="relative mt-1.5 text-left text-[clamp(11px,2.4cqw,16px)] font-semibold tabular-nums text-secondary">
         {editing ? (
-          "Enter salva · Esc cancela"
+          "Enter para salvar · Esc para cancelar"
         ) : semMeta ? (
           "sem meta definida"
         ) : (
           <>
-            {fmtBRL(progress.achieved)} <span className="text-muted">de {fmtBRLCompact(progress.goal)}</span>
+            {fmtBRL(progress.achieved)} <span className="font-medium text-muted">de {fmtBRLCompact(progress.goal)}</span>
           </>
         )}
       </p>
@@ -153,16 +162,16 @@ export function GoalSummaryCard({
       {!editing && !semMeta && (
         <p
           className={
-            "relative text-left text-[clamp(11px,2.3cqw,15px)] font-medium tabular-nums " +
-            (progress.reached ? "text-status-good-light" : "text-status-critical-light")
+            "relative text-left text-[clamp(11px,2.3cqw,15px)] font-bold tabular-nums " +
+            (progress.reached ? "text-status-good" : "text-status-critical")
           }
         >
-          {progress.reached ? "Meta superada" : `Faltam ${fmtBRL(progress.gap)}`}
+          {progress.reached ? "✓ meta superada" : `faltam ${fmtBRL(progress.gap)}`}
         </p>
       )}
 
       {!editing && !semMeta && (
-        <div className="relative mt-3 w-full">
+        <div className="relative mt-2 w-full">
           <ProgressIndicator pct={progress.pct} tone={progress.metaTone} />
         </div>
       )}
@@ -171,7 +180,7 @@ export function GoalSummaryCard({
           quanto dele já se viveu. Sem isso, 60% na segunda-feira e 60% na
           sexta leem igual. */}
       {!editing && showPace && !semMeta && (
-        <p className="relative mt-2 text-left text-[clamp(10px,2.1cqw,14px)] text-muted">
+        <p className="relative mt-1.5 text-left text-[clamp(10px,2.1cqw,14px)] font-medium text-muted">
           {pace.phase === "futuro"
             ? "período ainda não começou"
             : `ritmo ${pace.elapsedBusinessDays} de ${pace.totalBusinessDays} ${
@@ -181,7 +190,7 @@ export function GoalSummaryCard({
       )}
 
       {!editing && periodGoal.source === "derivada" && (
-        <p className="relative mt-0.5 text-left text-[clamp(10px,2.1cqw,14px)] text-muted">
+        <p className="relative mt-0.5 text-left text-[clamp(10px,2.1cqw,14px)] font-medium text-muted">
           rateio de {fmtBRLCompact(periodGoal.monthlyGoal)} · {periodGoal.businessDays} de {periodGoal.monthBusinessDays}{" "}
           dias úteis
         </p>
@@ -191,11 +200,11 @@ export function GoalSummaryCard({
         <button
           onClick={() => post(null)}
           disabled={saving}
-          className="relative mt-0.5 text-left text-[clamp(10px,2.1cqw,14px)] text-muted underline decoration-dotted underline-offset-2 transition-colors duration-200 hover:text-white disabled:opacity-50"
+          className="relative mt-0.5 rounded-none text-left text-[clamp(10px,2.1cqw,14px)] font-medium text-muted underline decoration-dotted underline-offset-2 transition-colors duration-200 hover:text-white disabled:opacity-50"
         >
           definida manualmente · voltar ao rateio
         </button>
       )}
-    </div>
+    </CardSpotlight>
   );
 }

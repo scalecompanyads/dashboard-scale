@@ -4,7 +4,7 @@ import { IconUsers, IconCalendarCheck, IconCheckCircle, IconFlag } from "@/compo
 
 const STAGE_ICON = [IconUsers, IconCalendarCheck, IconCheckCircle, IconFlag];
 
-// Curved blocks — real <path> geometry (not a clip-path trapezoid), each
+// Curved 3D blocks — real <path> geometry (not a clip-path trapezoid), each
 // narrower than the last, ported 1:1 from the reference design. viewBox
 // (see below, "18 15 344 455") is cropped tight around just the funnel
 // artwork so it lines up flush with the title above it instead of sitting
@@ -24,9 +24,7 @@ const STAGE_RIM = [
   "M 108 347 Q 190 334 272 347",
 ];
 const STAGE_TEXT_Y = [127, 222, 307, 389];
-// Rampa ordinal do funil (globals.css), clara -> escura: a etapa mais larga
-// é a mais clara, e o texto dela é escuro para fechar o contraste.
-const STAGE_FILL = ["var(--color-funnel-1)", "var(--color-funnel-2)", "var(--color-funnel-3)", "var(--color-funnel-4)"];
+const STAGE_SHINE_OPACITY = [1, 0.6, 0.5, 0.35];
 // Same y-coordinates as each block's connector dot in the reference,
 // converted to a % of the cropped viewBox's visible range so the HTML
 // label row lines up with its block exactly regardless of how big the
@@ -37,7 +35,7 @@ const STAGE_LABEL_TOP_PCT = [111, 208, 293, 374].map((y) => ((y - VIEWBOX_Y0) / 
 
 function FunnelIcon({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className={className}>
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className}>
       <path d="M4 5h16l-6 7.5V19l-4 2v-8.5L4 5Z" />
     </svg>
   );
@@ -57,14 +55,20 @@ export function FunnelChart({ data }: { data: FunnelData }) {
       <div className="relative mb-5 flex flex-wrap items-center justify-between gap-2">
         {/* cqw (this card's own width) instead of a flat px size — grows on
             a wide TV layout, doesn't move at normal desktop widths */}
-        <h3 className="flex items-center gap-2.5 text-[clamp(15px,2.8cqw,19px)] font-medium text-primary">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/[0.05] text-secondary">
-            <FunnelIcon />
-          </span>
-          Funil de conversão
+        <h3 className="font-display flex items-center gap-2 text-[clamp(15px,2.8cqw,19px)] font-bold text-primary">
+          <FunnelIcon className="text-accent-light drop-shadow-[0_0_6px_rgba(58,67,227,0.6)]" />
+          Funil de Conversão
         </h3>
-        <div className="inline-flex items-center gap-1.5 rounded-full bg-accent-light/15 px-3 py-1 text-[clamp(11px,2cqw,13px)] text-secondary">
-          <span className="font-medium tabular-nums text-accent-pale">{data.totalConversionPct.toFixed(1)}%</span> conversão total
+        <div
+          className="inline-flex items-center gap-1 rounded-none border px-3.5 py-2 text-[clamp(11px,2cqw,14px)]"
+          style={{
+            borderColor: "rgba(88,141,255,0.45)",
+            background: "rgba(13,40,75,0.65)",
+            color: "#b8c8db",
+            boxShadow: "inset 0 0 12px rgba(58,67,227,0.1), 0 0 16px rgba(58,67,227,0.12)",
+          }}
+        >
+          <strong style={{ color: "#588dff" }}>{data.totalConversionPct.toFixed(1)}%</strong> conversão total
         </div>
       </div>
 
@@ -78,26 +82,73 @@ export function FunnelChart({ data }: { data: FunnelData }) {
           aria-label="Funil de conversão"
         >
           <defs>
-            {/* Listras finas por cima da cor chapada — a mesma textura das
-                barras de progresso, para o funil ler como dado, não enfeite. */}
-            <pattern id={gid("stripes")} width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-              <rect width="2" height="7" fill="#ffffff" opacity="0.16" />
-            </pattern>
+            <linearGradient id={gid("stage-1")} x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="#5fa8ff" />
+              <stop offset="22%" stopColor="#b4d8ff" />
+              <stop offset="48%" stopColor="#4b94f2" />
+              <stop offset="78%" stopColor="#3178d8" />
+              <stop offset="100%" stopColor="#1260c6" />
+            </linearGradient>
+            <linearGradient id={gid("stage-2")} x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="#096ee8" />
+              <stop offset="22%" stopColor="#3c9bff" />
+              <stop offset="50%" stopColor="#0968d8" />
+              <stop offset="100%" stopColor="#024ba8" />
+            </linearGradient>
+            <linearGradient id={gid("stage-3")} x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="#0756bc" />
+              <stop offset="25%" stopColor="#2579e2" />
+              <stop offset="55%" stopColor="#074da8" />
+              <stop offset="100%" stopColor="#033276" />
+            </linearGradient>
+            <linearGradient id={gid("stage-4")} x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="#072b65" />
+              <stop offset="28%" stopColor="#124b9c" />
+              <stop offset="58%" stopColor="#06275c" />
+              <stop offset="100%" stopColor="#031939" />
+            </linearGradient>
+            <linearGradient id={gid("surface-shine")} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#ffffff" stopOpacity=".38" />
+              <stop offset="30%" stopColor="#ffffff" stopOpacity=".1" />
+              <stop offset="65%" stopColor="#ffffff" stopOpacity="0" />
+              <stop offset="100%" stopColor="#001531" stopOpacity=".32" />
+            </linearGradient>
+            <radialGradient id={gid("floor-glow")}>
+              <stop offset="0%" stopColor="#2081ff" stopOpacity=".6" />
+              <stop offset="42%" stopColor="#0758d4" stopOpacity=".18" />
+              <stop offset="100%" stopColor="#00112b" stopOpacity="0" />
+            </radialGradient>
+            <filter id={gid("blue-shadow")} x="-40%" y="-50%" width="180%" height="220%">
+              <feDropShadow dx="0" dy="9" stdDeviation="10" floodColor="#001535" floodOpacity=".9" />
+              <feDropShadow dx="0" dy="0" stdDeviation="7" floodColor="#1677ff" floodOpacity=".3" />
+            </filter>
           </defs>
 
+          <ellipse cx="190" cy="430" rx="150" ry="35" fill={`url(#${gid("floor-glow")})`} />
+
           {data.stages.map((stage, i) => (
-            <g key={stage.key}>
-              <path d={STAGE_PATH[i]} fill={STAGE_FILL[i]} />
-              <path d={STAGE_PATH[i]} fill={`url(#${gid("stripes")})`} />
-              <path d={STAGE_RIM[i]} fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth="1.5" strokeLinecap="round" />
+            <g key={stage.key} filter={`url(#${gid("blue-shadow")})`} style={{ transformBox: "fill-box", transformOrigin: "center" }}>
+              <path d={STAGE_PATH[i]} fill={`url(#${gid(`stage-${i + 1}`)})`} />
+              <path d={STAGE_PATH[i]} fill={`url(#${gid("surface-shine")})`} opacity={STAGE_SHINE_OPACITY[i]} />
+              <path
+                d={STAGE_RIM[i]}
+                fill="none"
+                stroke="rgba(208,234,255,0.92)"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                style={{ filter: "drop-shadow(0 0 5px rgba(102,181,255,0.7))" }}
+              />
               <text
                 x="190"
                 y={STAGE_TEXT_Y[i]}
                 textAnchor="middle"
-                fill={i === 0 ? "#050810" : "#ffffff"}
-                fontSize="30"
-                fontWeight="600"
-                style={{ fontVariantNumeric: "tabular-nums" }}
+                fill="#ffffff"
+                fontSize="32"
+                fontWeight="800"
+                paintOrder="stroke"
+                stroke="rgba(8,26,55,0.25)"
+                strokeWidth="4"
+                style={{ filter: "drop-shadow(0 2px 3px rgba(0,0,0,0.4))" }}
               >
                 {stage.value.toLocaleString("pt-BR")}
               </text>
@@ -114,27 +165,35 @@ export function FunnelChart({ data }: { data: FunnelData }) {
                 className="absolute inset-x-0 flex -translate-y-1/2 items-center gap-2.5"
                 style={{ top: `${STAGE_LABEL_TOP_PCT[i]}%` }}
               >
-                <span className="h-px w-5 shrink-0 bg-white/10" aria-hidden />
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/[0.05]">
-                  <Icon className="h-4 w-4 text-secondary" />
+                <span className="h-px w-5 shrink-0" style={{ background: "rgba(107,151,204,0.38)" }} aria-hidden />
+                <span
+                  className="h-1.5 w-1.5 shrink-0 rounded-full"
+                  style={{ background: "#9fd0ff", boxShadow: "0 0 8px rgba(127,193,255,0.9)" }}
+                  aria-hidden
+                />
+                <span
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-none border"
+                  style={{ background: "rgba(5,18,35,0.75)", borderColor: "rgba(91,139,196,0.26)" }}
+                >
+                  <Icon className="h-4 w-4 text-[#74afff]" />
                 </span>
                 <div className="min-w-0">
                   {stage.conversionFromPrevious !== null ? (
                     <>
-                      <p className="text-[clamp(13px,2.6cqw,18px)] font-medium leading-tight tabular-nums text-accent-pale">
+                      <p className="text-[clamp(13px,2.6cqw,18px)] font-extrabold leading-tight" style={{ color: "#3391ff" }}>
                         {stage.conversionFromPrevious.toFixed(1)}%
                       </p>
-                      <p className="truncate text-[clamp(11px,2.2cqw,15px)] text-secondary">
+                      <p className="truncate text-[clamp(11px,2.2cqw,15px)] font-medium" style={{ color: "#b2bed0" }}>
                         {stage.label}
                       </p>
                       {stage.nextMilestone && (
-                        <p className="truncate text-[clamp(10px,1.6cqw,12px)] leading-tight text-muted">
+                        <p className="truncate text-[clamp(9px,1.6cqw,11px)] font-medium leading-none" style={{ color: "rgba(178,190,208,0.62)" }}>
                           faltam {stage.nextMilestone.needed} p/ {stage.nextMilestone.targetPct}%
                         </p>
                       )}
                     </>
                   ) : (
-                    <p className="truncate text-[clamp(13px,2.6cqw,18px)] font-medium text-primary">
+                    <p className="truncate text-[clamp(13px,2.6cqw,18px)] font-bold" style={{ color: "#f1f5f9" }}>
                       {stage.label}
                     </p>
                   )}

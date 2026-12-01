@@ -80,7 +80,7 @@ export function ClosingFilterTabs({
           sumir com a aba, que mudaria todo número da tela sem causa visível
           na hora de trocar de visão. */}
       {showCohortCaveat && filter === "outros_meses" && (
-        <span className="text-[12px] text-muted">
+        <span className="text-[11.5px] font-medium text-muted">
           a coorte é sempre do mês — nenhum lead que entrou no período pertence a &ldquo;outros meses&rdquo;
         </span>
       )}

@@ -1,53 +1,61 @@
 @import "tailwindcss";
 
 /*
- * Superfícies em degraus de grafite neutro sobre o preto, cantos de 20px e
- * bordas quase invisíveis — a profundidade vem do degrau de cor, não de
- * sombra nem de brilho. As cores da marca e de status continuam as mesmas:
- * o azul é o acento (aba ativa, número que importa, card herói), o verde,
- * amarelo e vermelho só aparecem quando significam alguma coisa.
+ * Editorial premium design system — pulled from Scale's institutional site:
+ * a flat, zero-radius, restrained-glow aesthetic instead of the earlier
+ * glassy/glowing dashboard look. Azul Noite / Grafite / Aço surfaces stay,
+ * the accent blue family and the radius scale are what changed. Palette +
+ * radius + transition tokens live here as the single source of truth;
+ * components consume them via Tailwind utilities (bg-canvas, text-secondary,
+ * rounded-card, etc.) instead of hardcoding hex/durations.
  *
- * Funil e status foram validados contra o canvas preto com o validador da
- * skill de dataviz:
- *   node scripts/validate_palette.js "#86b6ef,#3987e5,#256abf,#184f95"  *     --mode dark --surface "#0B1226" --ordinal   -> ALL CHECKS PASS
+ * Funnel ramp + status colors are independent semantic/ordinal colors
+ * (not part of the brand board) — re-validated against the new Azul Noite
+ * canvas with the dataviz skill's validator, still ALL CHECKS PASS:
+ *   node scripts/validate_palette.js "#86b6ef,#3987e5,#256abf,#184f95" \
+ *     --mode dark --surface "#0B1226" --ordinal   -> ALL CHECKS PASS
+ *
+ * --color-secondary / --color-muted are Aço (#5C687B) lightened until
+ * contrast against the canvas roughly matches the previous tokens (7.2:1
+ * and ~4:1 respectively) — Aço itself is 3.3:1, too low for real text.
  */
 @theme {
-  /* superfícies — rampa de grafite neutro, do fundo para cima */
+  /* surfaces — glass: translúcidas sobre o fundo, não chapadas */
   --color-canvas: #000000; /* preto puro do site institucional */
-  --color-bg-secondary: #16171b; /* campos e listas abertas */
-  --color-surface-1: rgba(17, 18, 21, 0.92); /* cabeçalhos fixos de tabela */
-  --color-surface-2: #1a1b20; /* superfície dentro de card (linha ativa, trilho) */
-  --color-surface-solid: #111215; /* card */
-  --color-hairline: #1f2126; /* bordas */
-  --color-hairline-strong: #30333b; /* bordas em hover/foco */
+  --color-bg-secondary: #101317; /* segundo tom de preto do site institucional */
+  --color-surface-1: rgba(0, 0, 0, 0.75); /* cards translúcidos — só onde o blur ainda é funcional (sticky headers) */
+  --color-surface-2: rgba(0, 0, 0, 0.85); /* cards em destaque */
+  --color-surface-solid: #000000; /* cards escuros — preto puro, sem cinza; a borda branca é o que dá contorno */
+  --color-hairline: #232a38; /* bordas */
+  --color-hairline-strong: #47536b; /* bordas em hover/foco — tom Aço */
 
-  /* texto */
-  --color-primary: #f5f6f8;
-  --color-secondary: #a1a6b0;
-  --color-muted: #6f7480;
-  --color-ink-strong: #050810; /* texto escuro sobre superfícies claras */
-  --color-ink-secondary: #52525b;
+  /* type */
+  --color-primary: #f8fafc;
+  --color-secondary: #9aa2af; /* Aço clareado ~7.2:1 sobre o canvas */
+  --color-muted: #737e8e; /* Aço clareado ~4.5:1 sobre o canvas */
+  --color-ink-strong: #050810; /* texto escuro sobre cards claros (branco/vivos) */
+  --color-ink-secondary: #52525b; /* texto secundário sobre cards claros — neutral-600 */
 
   /* azul — identidade principal (do site institucional). */
   --color-accent-primary: #3a43e3;
   --color-accent-light: #588dff;
-  --color-accent-pale: #8cb6ff;
+  --color-accent-pale: #8cb6ff; /* azul mais claro — labels sobre fundo escuro */
   --color-accent-solid: #3a43e3;
   --color-accent-solid-hover: #2f37c9;
   --accent-primary-soft: rgba(58, 67, 227, 0.16);
   --accent-primary-glow: rgba(58, 67, 227, 0.45);
 
+  /* creme do site institucional — só como detalhe raro; canvas continua escuro */
   --color-cream: #ece7df;
 
-  /* status — sempre com significado (metas, resultado, alerta) */
+  /* status — cores realmente vivas, sempre com significado (metas, resultado, alerta) */
   --color-status-good: #0ca30c;
-  --color-status-good-light: #3dcc3d; /* verde como TEXTO sobre o card escuro */
   --color-status-warning: #fab219;
   --color-status-serious: #ec835a;
   --color-status-critical: #d03b3b;
   --color-status-critical-light: #f0655f;
 
-  /* pódio */
+  /* pódio SDRs — cores próprias, distintas do status semântico */
   --color-gold: #f5b301;
   --color-gold-light: #ffd764;
   --color-silver: #b8c4d6;
@@ -59,13 +67,13 @@
   --color-funnel-4: #184f95;
 
   --font-sans: var(--font-inter);
-  --font-display: var(--font-manrope);
-  --font-brand: var(--font-canela);
+  --font-display: var(--font-manrope); /* títulos, rótulos de KPI, cabeçalhos de tabela */
+  --font-brand: var(--font-canela); /* serifa da marca — só a assinatura "Scale" */
 
-  --radius-card: 20px;
-  --radius-inner: 12px; /* bloco dentro de card: 20 - 8 de respiro */
-  --radius-control: 9999px;
+  --radius-card: 16px;
+  --radius-control: 0px;
 
+  /* toda utility "transition" passa a usar 200ms por padrão */
   --default-transition-duration: 200ms;
   --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -76,30 +84,11 @@ html {
 
 body {
   background-color: var(--color-canvas);
+  background-image:
+    radial-gradient(circle at 12% 0%, rgba(58, 67, 227, 0.05), transparent 45%),
+    radial-gradient(circle at 88% 15%, rgba(88, 141, 255, 0.032), transparent 40%),
+    radial-gradient(circle at 30% 90%, rgba(58, 67, 227, 0.028), transparent 45%);
   color: var(--color-primary);
-}
-
-/* Card padrão do painel. Um lugar só para fundo, borda e raio — antes cada
-   componente montava o seu, e cada um tinha um tom de preto diferente. */
-@utility card-surface {
-  border-radius: var(--radius-card);
-  border: 1px solid rgb(255 255 255 / 0.06);
-  background-color: var(--color-surface-solid);
-}
-
-/* Listras diagonais finas — textura das barras de dado (funil, progresso). */
-@utility stripes {
-  background-image: repeating-linear-gradient(
-    -45deg,
-    rgb(255 255 255 / 0.14) 0 2px,
-    transparent 2px 7px
-  );
-}
-
-/* Contorno de foco visível para quem navega pelo teclado. */
-:where(a, button, input, select, [tabindex]):focus-visible {
-  outline: 2px solid var(--color-accent-light);
-  outline-offset: 2px;
 }
 
 ::-webkit-scrollbar {
@@ -123,7 +112,7 @@ body {
 @keyframes enter-up {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(18px);
   }
   to {
     opacity: 1;

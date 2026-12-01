@@ -120,7 +120,7 @@ export default async function MarketingPage({
           sub="fechado (MRR+TCV) origem Meta Ads"
         >
           {prevValorFechado > 0 && (
-            <div className="flex justify-start">
+            <div className="flex justify-center">
               <TrendBadge current={k.valorFechado} previous={prevValorFechado} label={prevLabel} />
             </div>
           )}
@@ -165,20 +165,20 @@ export default async function MarketingPage({
         <KpiCard
           featured
           icon={<IconCheckCircle />}
-          label="Taxa de conversão"
+          label="Taxa de Conversão"
           accent={conversaoColor === "neutral" ? "primary" : conversaoColor}
           value={<AnimatedNumber value={k.taxaConversao || null} format={{ type: "percent" }} />}
           sub={`comparecimentos / leads — meta: ${META_TAXA_CONVERSAO}%`}
         />
         <KpiCard
           icon={<IconCalendarCheck />}
-          label="Custo por agendamento"
+          label="Custo / Agendamento"
           value={<AnimatedNumber value={k.custoAgendamento || null} format={{ type: "currency" }} />}
           sub={`${k.agendamentos} reuniões agendadas`}
         />
         <KpiCard
           icon={<IconCheckCircle />}
-          label="Custo por comparecimento"
+          label="Custo / Comparecimento"
           value={<AnimatedNumber value={k.custoComparecimento || null} format={{ type: "currency" }} />}
           sub={`${k.comparecimentos} reuniões realizadas`}
         />
