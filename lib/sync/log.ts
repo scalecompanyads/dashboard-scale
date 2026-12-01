@@ -55,6 +55,22 @@ export async function logSyncSuccess(runId: string, source: SyncSource, rowsUpse
   ]);
 }
 
+/**
+ * Sucesso de uma rodada AUTOMÁTICA: só sync_state, sem linha em sync_runs
+ * (ver runAutoSync em lib/sync/index.ts). `updated_at` não entra no upsert:
+ * a trava já o empurrou para o início da rodada, e é essa marca que espaça
+ * as próximas.
+ */
+export async function markAutoSuccess(source: SyncSource) {
+  const supabase = createAdminClient();
+  const { error } = await supabase.from("sync_state").upsert({
+    source,
+    last_success_at: new Date().toISOString(),
+    last_status: "success",
+  });
+  if (error) throw error;
+}
+
 export async function logSyncError(runId: string, source: SyncSource, err: unknown) {
   const supabase = createAdminClient();
   const finishedAt = new Date().toISOString();

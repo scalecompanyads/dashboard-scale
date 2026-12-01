@@ -517,31 +517,132 @@ export async function buildCrmLeadRows(syncedAt: string): Promise<LeadInsert[]> 
   });
 }
 
-export async function syncCrmLeads(): Promise<number> {
-  // Carimbo único da execução: é ele que marca quais linhas esta rodada
-  // tocou, e portanto quais sobraram para apagar no fim.
+// ---------------------------------------------------------------------------
+// Escrita por diferença
+//
+// A leitura continua completa (ver o topo do arquivo: não existe recorte "o
+// que mudou desde X" confiável — `meetings` e `lead_owners` nem têm
+// updated_at no CRM). O que deixou de ser completo é a ESCRITA: a rodada
+// compara cada linha montada com a que já está aqui e só grava a que mudou.
+//
+// Foi o que permitiu a sincronização automática a cada minuto (lib/sync/
+// index.ts, runAutoSync). Regravar ~8.000 linhas por minuto, com o
+// dashboard aberto numa TV o dia todo, seriam milhões de UPDATEs inúteis por
+// dia — e a tela recarregaria a cada minuto mesmo sem nada novo. Com a
+// diferença, uma rodada sem novidade não escreve nada e não acorda ninguém.
+//
+// Se a comparação errar para o lado de "mudou" (algum formato que a
+// normalização abaixo não cobre), o custo é só regravar aquela linha — o
+// mesmo que acontecia antes em toda rodada. Nunca perde dado.
+// ---------------------------------------------------------------------------
+
+/** Colunas que a sync carimba sozinha — mudam toda rodada e não são dado. */
+const IGNORED_ON_DIFF = new Set(["created_at", "updated_at", "row_id"]);
+const ISO_TIMESTAMP = /^\d{4}-\d{2}-\d{2}T/;
+
+function normalize(value: unknown): unknown {
+  if (value === undefined || value === null) return null;
+  // "2026-11-30T12:00:00.123456+00:00" e "2026-11-30T12:00:00.123+00:00" são
+  // o mesmo instante; comparar como texto daria diferença falsa.
+  if (typeof value === "string" && ISO_TIMESTAMP.test(value)) {
+    const ms = Date.parse(value);
+    return Number.isNaN(ms) ? value : ms;
+  }
+  if (typeof value === "number") return value;
+  if (Array.isArray(value)) return value.map(normalize);
+  if (typeof value === "object") {
+    // jsonb volta com as chaves em outra ordem — ordena antes de comparar.
+    const obj = value as Record<string, unknown>;
+    return Object.fromEntries(
+      Object.keys(obj)
+        .sort()
+        .map((k) => [k, normalize(obj[k])])
+    );
+  }
+  return value;
+}
+
+function sameRow(next: LeadInsert, current: Record<string, unknown>): boolean {
+  for (const key of Object.keys(next)) {
+    if (IGNORED_ON_DIFF.has(key)) continue;
+    const a = normalize((next as Record<string, unknown>)[key]);
+    const b = normalize(current[key]);
+    if (JSON.stringify(a) !== JSON.stringify(b)) return false;
+  }
+  return true;
+}
+
+async function fetchCurrentCrmRows(): Promise<Map<string, Record<string, unknown>>> {
+  const supabase = createAdminClient();
+  const byKey = new Map<string, Record<string, unknown>>();
+  for (let from = 0; ; from += PAGE_SIZE) {
+    const { data, error } = await supabase
+      .from("leads")
+      .select("*")
+      .eq("source", "crm")
+      .order("row_id")
+      .range(from, from + PAGE_SIZE - 1);
+    if (error) throw error;
+    for (const row of (data ?? []) as Record<string, unknown>[]) {
+      const key = row.crm_lead_id;
+      if (typeof key === "string") byKey.set(key, row);
+    }
+    if (!data || data.length < PAGE_SIZE) break;
+  }
+  return byKey;
+}
+
+export interface CrmSyncResult {
+  /** Linhas montadas a partir do CRM nesta rodada. */
+  read: number;
+  /** Linhas gravadas (novas ou alteradas). */
+  written: number;
+  /** Linhas apagadas por terem sumido do CRM. */
+  deleted: number;
+}
+
+export async function syncCrmLeads(): Promise<CrmSyncResult> {
   const syncedAt = new Date().toISOString();
-  const rows = await buildCrmLeadRows(syncedAt);
+  const [rows, current] = await Promise.all([buildCrmLeadRows(syncedAt), fetchCurrentCrmRows()]);
   const supabase = createAdminClient();
 
-  for (let i = 0; i < rows.length; i += UPSERT_CHUNK) {
-    const { error } = await supabase
-      .from("leads")
-      .upsert(rows.slice(i, i + UPSERT_CHUNK), { onConflict: "crm_lead_id" });
+  const changed = rows.filter((row) => {
+    const existing = row.crm_lead_id ? current.get(row.crm_lead_id) : undefined;
+    return !existing || !sameRow(row, existing);
+  });
+
+  for (let i = 0; i < changed.length; i += UPSERT_CHUNK) {
+    const chunk = changed.slice(i, i + UPSERT_CHUNK).map((row) => {
+      // Linha que já existia mantém a data de criação; só a nova nasce agora.
+      const existing = row.crm_lead_id ? current.get(row.crm_lead_id) : undefined;
+      return existing?.created_at ? { ...row, created_at: existing.created_at as string } : row;
+    });
+    const { error } = await supabase.from("leads").upsert(chunk, { onConflict: "crm_lead_id" });
     if (error) throw error;
   }
 
-  // Lead que foi para a lixeira do CRM (ou sumiu de vez) não aparece mais na
-  // leitura acima, então não recebeu o carimbo `syncedAt` — e sai daqui
-  // também. Restrito a source = 'crm': as linhas do Monday são de outra
-  // sincronização e não têm nada a ver com esta limpeza.
+  // Lead que foi para a lixeira do CRM (ou sumiu de vez) não veio na leitura
+  // acima e sai daqui também. Antes isso era feito pelo carimbo `updated_at`
+  // de cada rodada; com a escrita por diferença a linha intacta não é
+  // recarimbada, então a remoção passa a ser por conjunto: o que está aqui e
+  // não veio de lá.
   //
   // Só roda se a leitura trouxe alguma coisa. Um CRM que respondesse vazio por
   // erro de permissão apagaria todas as linhas dele em silêncio.
+  let deleted = 0;
   if (rows.length > 0) {
-    const { error } = await supabase.from("leads").delete().eq("source", "crm").lt("updated_at", syncedAt);
-    if (error) throw error;
+    const keep = new Set(rows.map((r) => r.crm_lead_id).filter((k): k is string => !!k));
+    const gone = [...current.keys()].filter((k) => !keep.has(k));
+    for (let i = 0; i < gone.length; i += IN_CHUNK) {
+      const { error } = await supabase
+        .from("leads")
+        .delete()
+        .eq("source", "crm")
+        .in("crm_lead_id", gone.slice(i, i + IN_CHUNK));
+      if (error) throw error;
+    }
+    deleted = gone.length;
   }
 
-  return rows.length;
+  return { read: rows.length, written: changed.length, deleted };
 }

@@ -2,7 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getSyncStates, overallSyncHealth } from "@/lib/data/sync-status";
 import { TopBar } from "@/components/top-bar";
 import { SyncButton } from "@/components/sync-button";
-import { LastSyncedBadge } from "@/components/last-synced-badge";
+import { LiveRefresh } from "@/components/live-refresh";
 import { StaleDataBanner } from "@/components/stale-data-banner";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -22,7 +22,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   return (
     <div className="mx-auto flex min-h-screen w-full max-w-[2200px] flex-col gap-5 p-4 md:p-5 2xl:p-8">
       <TopBar userEmail={user?.email ?? null}>
-        <LastSyncedBadge lastSuccessAt={health.lastSuccessAt} hasError={health.hasError} />
+        <LiveRefresh lastSuccessAt={health.lastSuccessAt} hasError={health.hasError} />
         <SyncButton />
       </TopBar>
 
