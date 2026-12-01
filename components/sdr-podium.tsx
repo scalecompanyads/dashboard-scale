@@ -50,21 +50,19 @@ function SdrSlot({ rank, sdr, meta }: { rank: PodiumRank; sdr?: SdrStats; meta?:
         </div>
       )}
       <p className="max-w-[75cqw] truncate text-[clamp(13px,2.6cqw,17px)] font-bold text-primary">{sdr.name.split(" ")[0]}</p>
-      {/* A meta entra como sufixo da linha que ja existia, e nao como linha
-          nova: o PodiumShell tem altura fixa e alinha os slots por baixo
-          (items-end + overflow-hidden), entao cada linha a mais empurra o
-          conteudo para fora pelo topo — e corta justamente o 1o e o 2o, que
-          sao os slots mais altos. A cor do percentual ja diz se bateu. */}
+      {/* A meta é a mesma para todo mundo, então ela aparece UMA vez, no
+          subtítulo do pódio, e não repetida em cada coluna — repetida, a
+          linha não cabia na largura da coluna e quebrava. Aqui a cor do
+          percentual diz se a pessoa bateu. Cada linha numa linha só: o
+          PodiumShell tem altura fixa e alinha os slots por baixo, então uma
+          quebra a mais empurra o conteúdo para fora pelo topo. */}
       <p className={"text-[clamp(18px,5.5cqw,28px)] font-black leading-none tabular-nums " + cor}>
         {pct.toFixed(1)}%
       </p>
-      <p className="text-[clamp(12px,2.5cqw,16px)] font-semibold text-primary">
+      <p className="whitespace-nowrap text-[clamp(12px,2.5cqw,16px)] font-semibold tabular-nums text-primary">
         {sdr.feitas} de {sdr.agendadas} ag.
-        {meta !== undefined && sdr.agendadas > 0 && (
-          <span className={"font-bold " + cor}> · {bateu ? "✓ " : ""}meta {Math.round(meta)}%</span>
-        )}
       </p>
-      <p className="mb-1 text-[clamp(12px,2.4cqw,15px)] font-medium text-primary">
+      <p className="mb-1 whitespace-nowrap text-[clamp(12px,2.4cqw,15px)] font-medium text-secondary">
         {sdr.contratos} contrato{sdr.contratos === 1 ? "" : "s"}
       </p>
       <Pedestal rank={rank} />
@@ -89,7 +87,7 @@ export function SdrPodium({ sdrs, meta }: { sdrs: SdrStats[]; meta?: number }) {
   const [s1, s2, s3] = podiumTop3(sdrs);
 
   return (
-    <PodiumShell title="Pódio SDRs">
+    <PodiumShell title="Pódio SDRs" subtitle={meta !== undefined ? `meta de comparecimento ${Math.round(meta)}%` : undefined}>
       <SdrSlot rank={2} sdr={s2} meta={meta} />
       <SdrSlot rank={1} sdr={s1} meta={meta} />
       <SdrSlot rank={3} sdr={s3} meta={meta} />
